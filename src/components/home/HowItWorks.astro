@@ -1,0 +1,298 @@
+---
+import { dictFor, type Locale } from '../../i18n'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const h = dictFor(locale).home.how
+const [describe, typed, approve, run] = h.steps
+---
+
+<section class="section how" id="how">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{h.eyebrow}</p>
+      <h2 class="h2">{h.title}</h2>
+      <p class="lead">{h.lead}</p>
+    </div>
+
+    <ol class="steps" role="list">
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <div class="bubble">
+            <span>{h.prompt}</span>
+            <span class="mic"><Icon name="mic" size={14} /></span>
+          </div>
+        </div>
+        <p class="num mono">01</p>
+        <h3 class="h3">{describe?.title}</h3>
+        <p class="body">{describe?.body}</p>
+      </li>
+
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <pre class="json mono"><span class="p">{'{'}</span>
+  <span class="k">"module"</span>: <span class="s">"cron"</span>,
+  <span class="k">"name"</span>: <span class="s">"db-backup"</span>,
+  <span class="k">"schedule"</span>: <span class="s">"@daily"</span>,
+  <span class="k">"command"</span>: <span class="s">"backup-db /srv/db"</span>
+<span class="p">{'}'}</span></pre>
+          <div class="gate-row">
+            <span class="ok"><Icon name="check" size={11} />schema</span>
+            <span class="ok"><Icon name="check" size={11} />shellcheck</span>
+            <span class="ok"><Icon name="check" size={11} />policy</span>
+          </div>
+        </div>
+        <p class="num mono">02</p>
+        <h3 class="h3">{typed?.title}</h3>
+        <p class="body">{typed?.body}</p>
+      </li>
+
+      <li class="step">
+        <div class="art" aria-hidden="true">
+          <div class="approvals">
+            <p class="tag mono">{h.fourEyes} · 2/2</p>
+            {
+              h.approvals.map((name, index) => (
+                <p class="approval">
+                  <span class:list={['avatar', `a${index}`]}>{name.slice(0, 1)}</span>
+                  <span>{name}</span>
+                  <Icon name="check" size={13} />
+                </p>
+              ))
+            }
+          </div>
+        </div>
+        <p class="num mono">03</p>
+        <h3 class="h3">{approve?.title}</h3>
+        <p class="body">{approve?.body}</p>
+      </li>
+
+      <li class="step">
+        <div class="art dark-art" aria-hidden="true">
+          <div class="mini-term mono">
+            {
+              h.run.map((line, index) => (
+                <p>
+                  <span class="t-ok">{index === h.run.length - 1 ? '→' : '✓'}</span> {line}
+                </p>
+              ))
+            }
+          </div>
+        </div>
+        <p class="num mono">04</p>
+        <h3 class="h3">{run?.title}</h3>
+        <p class="body">{run?.body}</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 56px;
+  }
+
+  .steps::before {
+    content: "";
+    position: absolute;
+    top: 190px;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--borderColor-accent-muted) 15%, var(--borderColor-accent-muted) 85%, transparent);
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .art {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    height: 164px;
+    padding: 18px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+    font-size: 12px;
+  }
+
+  .dark-art {
+    background: var(--terminal-bgColor);
+    border-color: var(--terminal-borderColor);
+  }
+
+  .num {
+    position: relative;
+    width: fit-content;
+    margin-top: 16px;
+    padding: 2px 8px;
+    border: 1px solid var(--borderColor-accent-muted);
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-canvas);
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+  }
+
+  .h3 {
+    margin-top: 14px;
+  }
+
+  .body {
+    margin-top: 8px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .bubble {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: 14px 14px 4px 14px;
+    background: var(--bgColor-muted);
+    color: var(--fgColor-default);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .mic {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--button-primary-bgColor-rest);
+    color: var(--button-primary-fgColor);
+  }
+
+  .json {
+    margin: 0;
+    color: var(--fgColor-muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .k {
+    color: var(--fgColor-accent);
+  }
+
+  .s {
+    color: var(--fgColor-success);
+  }
+
+  .p {
+    color: var(--fgColor-subtle);
+  }
+
+  .gate-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-success-muted);
+    color: var(--fgColor-success);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .approvals {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tag {
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .approval {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border: 1px solid var(--borderColor-muted);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+    font-size: 12.5px;
+  }
+
+  .approval :global(svg) {
+    margin-left: auto;
+    color: var(--fgColor-success);
+  }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .a0 {
+    background: var(--avatar-2);
+  }
+
+  .a1 {
+    background: var(--avatar-7);
+  }
+
+  .mini-term {
+    color: var(--terminal-fgColor);
+    font-size: 12px;
+    line-height: 1.85;
+  }
+
+  .t-ok {
+    color: var(--terminal-promptColor);
+  }
+
+  @media (max-width: 1080px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 48px;
+    }
+
+    .steps::before {
+      display: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .steps {
+      grid-template-columns: 1fr;
+      margin-top: 40px;
+      row-gap: 40px;
+    }
+  }
+</style>

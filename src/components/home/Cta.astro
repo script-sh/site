@@ -1,0 +1,107 @@
+---
+import { installCommand } from '../../data/release'
+import { appLinks } from '../../data/site'
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import CopyCommand from '../CopyCommand.astro'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = dictFor(locale).home.cta
+---
+
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="copy">
+        <h2 class="h2">{c.title}</h2>
+        <p class="lead">{c.lead}</p>
+        <div class="buttons">
+          <a class="btn btn-primary" href={appLinks.signUp}>
+            {c.primary}
+            <Icon name="arrowRight" />
+          </a>
+          <a class="btn btn-secondary" href={localizePath(locale, pagePath('download'))}>
+            <Icon name="terminal" />
+            {c.secondary}
+          </a>
+        </div>
+      </div>
+      <div class="command">
+        <CopyCommand locale={locale} command={installCommand} label={c.terminalLabel} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-section {
+    padding-top: 0;
+  }
+
+  .cta {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 48px;
+    align-items: center;
+    padding: clamp(28px, 5vw, 64px);
+    overflow: hidden;
+    border: 1px solid var(--borderColor-default);
+    border-radius: 24px;
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  .cta::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brand-violet), var(--brand-teal), transparent);
+    opacity: 0.7;
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(45% 70% at 0% 0%, var(--site-glow-violet), transparent 70%),
+      radial-gradient(45% 70% at 100% 100%, var(--site-glow-teal), transparent 70%);
+    pointer-events: none;
+  }
+
+  .copy,
+  .command {
+    position: relative;
+    min-width: 0;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .cta {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .buttons .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

@@ -1,0 +1,247 @@
+---
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const tr = dictFor(locale).home.trust
+---
+
+<section class="section trust" id="trust">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{tr.eyebrow}</p>
+      <h2 class="h2">{tr.title}</h2>
+      <p class="lead">{tr.lead}</p>
+    </div>
+
+    <div class="layout">
+      <div class="table card" role="table" aria-label={tr.title}>
+        <div class="row head" role="row">
+          <span role="columnheader" class="topic"><span class="sr-only">—</span></span>
+          <span role="columnheader" class="them-h">{tr.them}</span>
+          <span role="columnheader" class="us-h">{tr.us}</span>
+        </div>
+        {
+          tr.rows.map((row) => (
+            <div class="row" role="row">
+              <span role="rowheader" class="topic">{row.topic}</span>
+              <span role="cell" class="them">
+                <Icon name="minus" size={14} />
+                <span>
+                  <span class="cell-label">{tr.them}</span>
+                  {row.them}
+                </span>
+              </span>
+              <span role="cell" class="us">
+                <Icon name="check" size={14} />
+                <span>
+                  <span class="cell-label">{tr.us}</span>
+                  {row.us}
+                </span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+
+      <aside class="agent">
+        <div class="agent-card can">
+          <h3 class="agent-title"><Icon name="check" size={15} />{tr.canTitle}</h3>
+          <ul role="list">{tr.can.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class="agent-card cannot">
+          <h3 class="agent-title"><Icon name="lock" size={15} />{tr.cannotTitle}</h3>
+          <ul role="list">{tr.cannot.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <a class="link-arrow" href={localizePath(locale, pagePath('security'))}>
+          {tr.more}
+          <Icon name="arrowRight" />
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trust {
+    border-block: 1px solid var(--borderColor-muted);
+    background:
+      radial-gradient(640px 420px at 100% 0%, var(--site-glow-teal), transparent 70%),
+      var(--bgColor-muted);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 56px;
+  }
+
+  .table {
+    overflow: hidden;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 20px;
+    align-items: start;
+    padding: 16px 22px;
+    font-size: var(--fs-small);
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .row.head {
+    padding-block: 14px;
+    background: var(--bgColor-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .them-h {
+    color: var(--fgColor-subtle);
+  }
+
+  .us-h {
+    color: var(--fgColor-accent);
+  }
+
+  .topic {
+    color: var(--fgColor-default);
+    font-weight: 500;
+  }
+
+  .them,
+  .us {
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .them,
+  .us {
+    align-items: flex-start;
+  }
+
+  .them :global(svg),
+  .us :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .them {
+    color: var(--fgColor-subtle);
+  }
+
+  .us {
+    color: var(--fgColor-default);
+  }
+
+  .us :global(svg) {
+    color: var(--fgColor-success);
+  }
+
+  .cell-label {
+    display: none;
+  }
+
+  .agent {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .agent-card {
+    padding: 20px 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  .agent-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .can .agent-title :global(svg) {
+    color: var(--fgColor-success);
+  }
+
+  .cannot .agent-title :global(svg) {
+    color: var(--fgColor-danger);
+  }
+
+  .agent-card ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .agent-card li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  .agent-card li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--borderColor-neutral-emphasis);
+  }
+
+  .agent .link-arrow {
+    padding-left: 4px;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 16px 18px;
+    }
+
+    .row.head {
+      display: none;
+    }
+
+    .cell-label {
+      display: block;
+      color: var(--fgColor-subtle);
+      font-size: var(--fs-micro);
+    }
+
+    .topic {
+      font-family: var(--font-mono);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fgColor-subtle);
+    }
+  }
+</style>

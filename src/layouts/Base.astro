@@ -1,0 +1,91 @@
+---
+import '../styles/global.css'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import { origins } from '../data/site'
+import { dictFor, type Locale, localeNames, locales, localizePath } from '../i18n'
+
+type Props = {
+  locale: Locale
+  path: string
+  title: string
+  description: string
+  ogImage?: string
+  noindex?: boolean
+}
+
+const {
+  locale,
+  path,
+  title,
+  description,
+  ogImage = '/og/default.png',
+  noindex = false,
+} = Astro.props
+const t = dictFor(locale)
+const canonical = new URL(localizePath(locale, path), origins.site).href
+const ogUrl = new URL(ogImage, origins.site).href
+---
+
+<!doctype html>
+<html lang={localeNames[locale].hreflang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      locales.map((l) => (
+        <link
+          rel="alternate"
+          hreflang={localeNames[l].hreflang}
+          href={new URL(localizePath(l, path), origins.site).href}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath('en', path), origins.site).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08080b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.meta.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content={locale === 'ru' ? 'ru_RU' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      ;(() => {
+        let stored = null
+        try {
+          stored = localStorage.getItem('theme')
+        } catch {}
+        const media = matchMedia('(prefers-color-scheme: dark)')
+        const apply = () => {
+          const theme = stored === 'light' || stored === 'dark' ? stored : media.matches ? 'dark' : 'light'
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+          document.documentElement.dataset.theme = theme
+        }
+        apply()
+        media.addEventListener('change', () => {
+          try {
+            stored = localStorage.getItem('theme')
+          } catch {}
+          apply()
+        })
+      })()
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.a11y.skip}</a>
+    <Header locale={locale} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

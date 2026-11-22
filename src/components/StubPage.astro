@@ -1,0 +1,299 @@
+---
+import { assetUrl, installCommand, release, verifyCommands } from '../data/release'
+import {
+  dictFor,
+  type FeaturePage,
+  featurePages,
+  type Locale,
+  localizePath,
+  type PageId,
+  pagePath,
+} from '../i18n'
+import Base from '../layouts/Base.astro'
+import { featureIcons } from '../lib/features'
+import CopyCommand from './CopyCommand.astro'
+import Icon from './Icon.astro'
+
+type Props = { locale: Locale; id: PageId }
+
+const { locale, id } = Astro.props
+const t = dictFor(locale)
+const page = t.pages[id]
+const isFeature = (featurePages as readonly string[]).includes(id)
+const icon = isFeature ? featureIcons[id as FeaturePage] : undefined
+---
+
+<Base
+  locale={locale}
+  path={pagePath(id)}
+  title={`${page.title} — script.sh`}
+  description={page.short}
+  ogImage={`/og/${id}-${locale}.png`}
+>
+  <section class="section stub">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="container container-narrow inner">
+      <p class="badge">
+        {icon && <Icon name={icon} size={14} />}
+        <span>{t.stub.badge}</span>
+      </p>
+      <h1 class="h2 title">{page.title}</h1>
+      <p class="lead">{page.lead}</p>
+
+      {
+        id === 'download' && (
+          <div class="download">
+            {release.placeholder && <p class="notice">{t.download.placeholder}</p>}
+            <dl class="facts">
+              <div>
+                <dt>{t.download.version}</dt>
+                <dd class="mono">{release.version}</dd>
+              </div>
+              <div>
+                <dt>{t.download.published}</dt>
+                <dd class="mono">{release.publishedAt}</dd>
+              </div>
+            </dl>
+            <CopyCommand locale={locale} command={installCommand} label={t.download.install} />
+            <p class="hint">{t.download.installNote}</p>
+            <h2 class="h3">{t.download.manual}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t.download.file}</th>
+                    <th scope="col">{t.download.arch}</th>
+                    <th scope="col">{t.download.checksum}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {release.assets.map((asset) => (
+                    <tr>
+                      <td>
+                        <a class="mono" href={assetUrl(asset.file)}>
+                          {asset.file}
+                        </a>
+                      </td>
+                      <td class="mono">{asset.arch}</td>
+                      <td class="mono hash">{asset.sha256}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <h2 class="h3">{t.download.verify}</h2>
+            <div class="terminal verify">
+              {verifyCommands.map((line) => (
+                <code>
+                  <span class="p">$</span> {line}
+                </code>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {id === 'changelog' && <p class="notice">{t.changelog.placeholder}</p>}
+
+      <div class="outline card">
+        <h2 class="outline-title mono">{t.stub.outlineTitle}</h2>
+        <ol role="list">
+          {
+            page.outline.map((item, index) => (
+              <li>
+                <span class="n mono">{String(index + 1).padStart(2, '0')}</span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <p class="note">{t.stub.note}</p>
+      <a class="link-arrow" href={localizePath(locale, '/')}>
+        {t.stub.back}
+        <Icon name="arrowRight" />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stub {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 480px;
+    background: radial-gradient(50% 60% at 50% 0%, var(--site-glow-violet), transparent 70%);
+    pointer-events: none;
+  }
+
+  .inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px dashed var(--borderColor-attention-muted);
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+  }
+
+  .title {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  }
+
+  .notice {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px dashed var(--borderColor-attention-muted);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+    font-size: var(--fs-small);
+  }
+
+  .download {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .download .h3 {
+    margin-top: 16px;
+  }
+
+  .facts {
+    display: flex;
+    gap: 32px;
+    margin: 0;
+  }
+
+  .facts dt {
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .facts dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-small);
+  }
+
+  .hint {
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-default);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+  }
+
+  th,
+  td {
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    border-bottom: 1px solid var(--borderColor-default);
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+  }
+
+  tr + tr td {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  td a {
+    color: var(--fgColor-accent);
+  }
+
+  .hash {
+    color: var(--fgColor-muted);
+    font-size: 11.5px;
+  }
+
+  .verify {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .verify code {
+    white-space: pre;
+  }
+
+  .p {
+    color: var(--terminal-promptColor);
+  }
+
+  .outline {
+    width: 100%;
+    margin-top: 16px;
+    padding: 24px 26px;
+  }
+
+  .outline-title {
+    margin-bottom: 16px;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .outline ol {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .outline li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .n {
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+  }
+
+  .note {
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-small);
+  }
+</style>

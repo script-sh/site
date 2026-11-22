@@ -1,0 +1,89 @@
+---
+import { dictFor, type Locale } from '../i18n'
+import Icon from './Icon.astro'
+
+type Props = { locale: Locale; command: string; label: string }
+
+const { locale, command, label } = Astro.props
+const t = dictFor(locale)
+---
+
+<div class="terminal copy-command">
+  <div class="bar">
+    <span class="label">{label}</span>
+    <button type="button" class="copy" data-copy={command} data-copied={t.a11y.copied}>
+      <Icon name="copy" size={14} />
+      <span data-copy-text>{t.a11y.copy}</span>
+    </button>
+  </div>
+  <pre class="command"><span class="prompt" aria-hidden="true">$ </span><code>{command}</code></pre>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const text = button.querySelector<HTMLElement>('[data-copy-text]')
+    const idle = text?.textContent ?? ''
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '')
+        if (text) text.textContent = button.dataset.copied ?? idle
+        setTimeout(() => {
+          if (text) text.textContent = idle
+        }, 1600)
+      } catch {}
+    })
+  }
+</script>
+
+<style>
+  .copy-command {
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--terminal-borderColor);
+  }
+
+  .label {
+    color: var(--terminal-mutedColor);
+    font-size: 11.5px;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--terminal-borderColor);
+    border-radius: var(--borderRadius-small);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--terminal-fgColor);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .command {
+    margin: 0;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt {
+    color: var(--terminal-promptColor);
+  }
+</style>

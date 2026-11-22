@@ -1,0 +1,466 @@
+---
+import { appLinks } from '../data/site'
+import {
+  defaultLocale,
+  dictFor,
+  featurePages,
+  type Locale,
+  localeNames,
+  localizePath,
+  pagePath,
+} from '../i18n'
+import { featureIcons } from '../lib/features'
+import BrandMark from './BrandMark.astro'
+import Icon from './Icon.astro'
+
+type Props = { locale: Locale; path: string }
+
+const { locale, path } = Astro.props
+const t = dictFor(locale)
+const otherLocale: Locale = locale === defaultLocale ? 'ru' : defaultLocale
+const href = (p: string) => localizePath(locale, p)
+const current = (p: string) => (path === p ? 'page' : undefined)
+const productActive = (featurePages as readonly string[]).includes(path.slice(1))
+const links = [
+  { path: pagePath('security'), label: t.nav.security },
+  { path: pagePath('download'), label: t.nav.download },
+  { path: pagePath('changelog'), label: t.nav.changelog },
+  { path: pagePath('docs'), label: t.nav.docs },
+]
+---
+
+<header class="site-header" data-header>
+  <div class="container inner">
+    <a class="brand" href={href('/')} aria-label={t.a11y.home}>
+      <BrandMark size={28} />
+      <span class="brand-name mono">script.sh</span>
+    </a>
+
+    <nav class="nav" aria-label={t.a11y.primaryNav}>
+      <details class="product" data-dropdown>
+        <summary class:list={['nav-link', { active: productActive }]}>
+          {t.nav.product}
+          <Icon name="chevronDown" size={14} class="chev" />
+        </summary>
+        <div class="panel">
+          <p class="panel-lead">{t.nav.productLead}</p>
+          <ul role="list" class="panel-grid">
+            {
+              featurePages.map((id) => (
+                <li>
+                  <a class="panel-item" href={href(pagePath(id))} aria-current={current(pagePath(id))}>
+                    <span class="panel-icon">
+                      <Icon name={featureIcons[id]} size={16} />
+                    </span>
+                    <span class="panel-text">
+                      <span class="panel-title">{t.pages[id].nav}</span>
+                      <span class="panel-short">{t.pages[id].short}</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+      {
+        links.map((link) => (
+          <a class="nav-link" href={href(link.path)} aria-current={current(link.path)}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="actions">
+      <a
+        class="icon-btn lang"
+        href={localizePath(otherLocale, path)}
+        hreflang={localeNames[otherLocale].hreflang}
+        lang={otherLocale}
+        aria-label={`${t.a11y.language}: ${localeNames[otherLocale].native}`}
+      >
+        <Icon name="globe" size={16} />
+        <span class="mono">{localeNames[otherLocale].short}</span>
+      </a>
+      <button class="icon-btn theme" type="button" data-theme-toggle aria-label={t.a11y.theme}>
+        <Icon name="sun" size={16} class="sun" />
+        <Icon name="moon" size={16} class="moon" />
+      </button>
+      <a class="btn btn-ghost btn-small sign-in" href={appLinks.signIn}>{t.nav.signIn}</a>
+      <a class="btn btn-primary btn-small get-started" href={appLinks.signUp}>{t.nav.getStarted}</a>
+
+      <details class="mobile" data-dropdown>
+        <summary class="icon-btn" aria-label={t.a11y.menu}>
+          <Icon name="menu" size={18} class="open-icon" />
+          <Icon name="x" size={18} class="close-icon" />
+        </summary>
+        <div class="sheet">
+          <p class="sheet-label">{t.nav.product}</p>
+          <ul role="list" class="sheet-list">
+            {
+              featurePages.map((id) => (
+                <li>
+                  <a href={href(pagePath(id))} aria-current={current(pagePath(id))}>
+                    <Icon name={featureIcons[id]} size={16} />
+                    {t.pages[id].nav}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <ul role="list" class="sheet-list sheet-secondary">
+            {
+              links.map((link) => (
+                <li>
+                  <a href={href(link.path)} aria-current={current(link.path)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="sheet-actions">
+            <a class="btn btn-secondary" href={appLinks.signIn}>{t.nav.signIn}</a>
+            <a class="btn btn-primary" href={appLinks.signUp}>{t.nav.getStarted}</a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    button.addEventListener('click', () => {
+      const next = root.classList.contains('dark') ? 'light' : 'dark'
+      root.classList.toggle('dark', next === 'dark')
+      root.dataset.theme = next
+      try {
+        localStorage.setItem('theme', next)
+      } catch {}
+    })
+  }
+
+  const dropdowns = [...document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]')]
+  document.addEventListener('click', (event) => {
+    for (const dropdown of dropdowns) {
+      if (dropdown.open && !dropdown.contains(event.target as Node)) dropdown.open = false
+    }
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    for (const dropdown of dropdowns) {
+      if (!dropdown.open) continue
+      dropdown.open = false
+      dropdown.querySelector('summary')?.focus()
+    }
+  })
+  for (const dropdown of dropdowns) {
+    dropdown.addEventListener('toggle', () => {
+      if (!dropdown.open) return
+      for (const other of dropdowns) if (other !== dropdown) other.open = false
+    })
+  }
+
+  const header = document.querySelector<HTMLElement>('[data-header]')
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8)
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    border-bottom: 1px solid transparent;
+    background: color-mix(in oklab, var(--bgColor-canvas) 72%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    transition: border-color var(--duration-medium) var(--easing);
+  }
+
+  .site-header:global(.scrolled) {
+    border-bottom-color: var(--borderColor-default);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 100%;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 8px;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--borderRadius-medium);
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    transition:
+      color var(--duration-fast) var(--easing),
+      background-color var(--duration-fast) var(--easing);
+  }
+
+  .nav-link::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current="page"],
+  .nav-link.active,
+  .product[open] > .nav-link {
+    color: var(--fgColor-default);
+    background: var(--button-invisible-bgColor-hover);
+  }
+
+  .nav-link :global(.chev) {
+    transition: transform var(--duration-medium) var(--easing);
+  }
+
+  .product[open] .nav-link :global(.chev) {
+    transform: rotate(180deg);
+  }
+
+  .product {
+    position: relative;
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -12px;
+    width: 640px;
+    padding: 16px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--overlay-bgColor);
+    box-shadow: var(--shadow-floating-small);
+  }
+
+  .panel-lead {
+    padding: 4px 10px 12px;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .panel-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: var(--borderRadius-large);
+    transition: background-color var(--duration-fast) var(--easing);
+  }
+
+  .panel-item:hover,
+  .panel-item[aria-current="page"] {
+    background: var(--overlayColor-hover);
+  }
+
+  .panel-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-default);
+    color: var(--fgColor-accent);
+  }
+
+  .panel-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .panel-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .panel-short {
+    color: var(--fgColor-muted);
+    font-size: var(--fs-micro);
+    line-height: 1.45;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--borderRadius-medium);
+    background: transparent;
+    color: var(--fgColor-muted);
+    font: inherit;
+    font-size: var(--fs-micro);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      color var(--duration-fast) var(--easing),
+      background-color var(--duration-fast) var(--easing);
+  }
+
+  .icon-btn::-webkit-details-marker {
+    display: none;
+  }
+
+  .icon-btn:hover {
+    color: var(--fgColor-default);
+    background: var(--button-invisible-bgColor-hover);
+  }
+
+  .theme :global(.moon) {
+    display: none;
+  }
+
+  :global(.dark) .theme :global(.sun) {
+    display: none;
+  }
+
+  :global(.dark) .theme :global(.moon) {
+    display: block;
+  }
+
+  .mobile {
+    display: none;
+    position: relative;
+  }
+
+  .mobile :global(.close-icon) {
+    display: none;
+  }
+
+  .mobile[open] :global(.close-icon) {
+    display: block;
+  }
+
+  .mobile[open] :global(.open-icon) {
+    display: none;
+  }
+
+  .sheet {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    padding: 16px var(--gutter) 24px;
+    border-bottom: 1px solid var(--borderColor-default);
+    background: var(--bgColor-canvas);
+    box-shadow: var(--shadow-floating-small);
+  }
+
+  .sheet-label {
+    padding: 4px 8px 8px;
+    color: var(--fgColor-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .sheet-list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: var(--borderRadius-medium);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .sheet-list a :global(svg) {
+    color: var(--fgColor-accent);
+  }
+
+  .sheet-list a:hover,
+  .sheet-list a[aria-current="page"] {
+    background: var(--overlayColor-hover);
+  }
+
+  .sheet-secondary {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .sheet-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 1040px) {
+    .sign-in {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .nav {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .get-started {
+      display: none;
+    }
+  }
+</style>

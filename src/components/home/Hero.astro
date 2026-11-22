@@ -1,0 +1,188 @@
+---
+import { appLinks } from '../../data/site'
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import Icon from '../Icon.astro'
+import ProductVisual from './ProductVisual.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const h = dictFor(locale).home.hero
+---
+
+<section class="hero">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="container">
+    <div class="copy">
+      <p class="pill reveal"><span class="dot"></span><span>{h.eyebrow}</span></p>
+      <h1 class="display reveal d1">
+        <span class="line">{h.titleStart}</span>
+        <span class="line text-gradient">{h.titleAccent}</span>
+      </h1>
+      <p class="lead reveal d2">{h.lead}</p>
+      <div class="ctas reveal d3">
+        <a class="btn btn-primary" href={appLinks.signUp}>
+          {h.primary}
+          <Icon name="arrowRight" />
+        </a>
+        <a class="btn btn-secondary" href={localizePath(locale, pagePath('download'))}>
+          <Icon name="terminal" />
+          {h.secondary}
+        </a>
+      </div>
+      <ul role="list" class="facts reveal d3">
+        {
+          h.facts.map((fact) => (
+            <li>
+              <Icon name="check" size={14} />
+              {fact}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="stage reveal d4">
+      <ProductVisual locale={locale} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(48px, 6vw, 88px);
+    overflow: hidden;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(55% 45% at 50% 0%, var(--site-glow-violet), transparent 70%),
+      linear-gradient(var(--site-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--site-grid-line) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      56px 56px,
+      56px 56px;
+    mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000 30%, transparent 80%);
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    max-width: 900px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-full);
+    background: color-mix(in oklab, var(--bgColor-default) 80%, transparent);
+    color: var(--fgColor-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.04em;
+    box-shadow: var(--shadow-resting-small);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-violet) 18%, transparent);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .lead {
+    max-width: 56ch;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-small);
+  }
+
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .facts :global(svg) {
+    color: var(--fgColor-success);
+  }
+
+  .stage {
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+
+  .d1 {
+    --reveal-delay: 60ms;
+  }
+
+  .d2 {
+    --reveal-delay: 120ms;
+  }
+
+  .d3 {
+    --reveal-delay: 180ms;
+  }
+
+  .d4 {
+    --reveal-delay: 280ms;
+  }
+
+  @media (max-width: 600px) {
+    .copy {
+      align-items: flex-start;
+      text-align: left;
+      gap: 20px;
+    }
+
+    .ctas {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .ctas .btn {
+      flex: 1 1 100%;
+    }
+
+    .facts {
+      justify-content: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

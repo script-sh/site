@@ -1,0 +1,272 @@
+---
+import { dictFor, type Locale } from '../../i18n'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = dictFor(locale).home.chain
+const targets = [
+  { name: 'Bash', file: 'pull/9f3c2e7a' },
+  { name: 'Dockerfile', file: 'targets/dockerfile' },
+  { name: 'cloud-init', file: 'targets/cloud-init' },
+  { name: 'Ansible', file: 'targets/ansible' },
+]
+---
+
+<section class="section chain" id="chain">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h2 class="h2">{c.title}</h2>
+      <p class="lead">{c.lead}</p>
+    </div>
+
+    <ol class="pipeline" role="list">
+      {
+        c.nodes.map((node, index) => (
+          <li class="node">
+            <span class="node-dot mono">{index + 1}</span>
+            <span class="node-label">{node.label}</span>
+            <span class="node-detail mono">{node.detail}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="targets card">
+      <div class="targets-copy">
+        <h3 class="h3">{c.targetsTitle}</h3>
+        <p class="muted">{c.targetsBody}</p>
+      </div>
+      <div class="targets-diagram" aria-hidden="true">
+        <div class="source">
+          <span class="source-label mono">version 4</span>
+          <span class="source-hash mono">sha256:9f3c2e7a…b41d</span>
+        </div>
+        <svg class="fan" viewBox="0 0 80 200" preserveAspectRatio="none">
+          <path d="M0 100 C40 100 40 25 80 25" />
+          <path d="M0 100 C40 100 40 75 80 75" />
+          <path d="M0 100 C40 100 40 125 80 125" />
+          <path d="M0 100 C40 100 40 175 80 175" />
+        </svg>
+        <ul class="outputs" role="list">
+          {
+            targets.map((target) => (
+              <li class="output">
+                <span class="output-name">{target.name}</span>
+                <span class="output-file mono">{target.file}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pipeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 64px;
+  }
+
+  .pipeline::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: calc(100% / 12);
+    right: calc(100% / 12);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--brand-gradient);
+    opacity: 0.55;
+  }
+
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .node-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+    border: 1px solid var(--borderColor-accent-muted);
+    border-radius: 50%;
+    background: var(--bgColor-default);
+    color: var(--fgColor-accent);
+    font-size: var(--fs-small);
+    box-shadow: 0 0 0 6px var(--bgColor-canvas);
+  }
+
+  .node-label {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .node-detail {
+    color: var(--fgColor-subtle);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .targets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 40px;
+    align-items: center;
+    margin-top: 64px;
+    padding: 36px 40px;
+  }
+
+  .targets-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 44ch;
+  }
+
+  .targets-diagram {
+    display: grid;
+    grid-template-columns: auto 80px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .source {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--borderColor-accent-muted);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-accent-muted);
+  }
+
+  .source-label {
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+  }
+
+  .source-hash {
+    color: var(--fgColor-muted);
+    font-size: 11.5px;
+  }
+
+  .fan {
+    width: 80px;
+    height: 200px;
+  }
+
+  .fan path {
+    fill: none;
+    stroke: var(--borderColor-neutral-emphasis);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .outputs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .output {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .output-file {
+    overflow: hidden;
+    color: var(--fgColor-subtle);
+    font-size: 11.5px;
+    font-weight: 400;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 960px) {
+    .pipeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 36px;
+    }
+
+    .pipeline::before {
+      display: none;
+    }
+
+    .targets {
+      grid-template-columns: 1fr;
+      padding: 28px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .pipeline {
+      grid-template-columns: 1fr;
+      row-gap: 0;
+      margin-top: 40px;
+    }
+
+    .pipeline::before {
+      display: block;
+      top: 18px;
+      bottom: 18px;
+      left: 17px;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .node {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: center;
+      padding-bottom: 18px;
+      text-align: left;
+    }
+
+    .node-dot {
+      grid-row: span 2;
+      margin-bottom: 0;
+    }
+
+    .targets {
+      padding: 22px 18px;
+      margin-top: 40px;
+    }
+
+    .targets {
+      gap: 24px;
+    }
+
+    .targets-diagram {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .fan {
+      display: none;
+    }
+  }
+</style>

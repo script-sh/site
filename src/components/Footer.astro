@@ -1,0 +1,156 @@
+---
+import { appLinks, repositories } from '../data/site'
+import { dictFor, featurePages, type Locale, localizePath, pagePath, resourcePages } from '../i18n'
+import BrandMark from './BrandMark.astro'
+import Icon from './Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const t = dictFor(locale)
+const href = (p: string) => localizePath(locale, p)
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <div class="about">
+      <a class="brand" href={href('/')} aria-label={t.a11y.home}>
+        <BrandMark size={26} />
+        <span class="mono">script.sh</span>
+      </a>
+      <p class="tagline">{t.footer.tagline}</p>
+    </div>
+
+    <nav class="columns" aria-label={t.a11y.footerNav}>
+      <div class="column">
+        <h2 class="column-title">{t.footer.product}</h2>
+        <ul role="list">
+          {
+            featurePages.map((id) => (
+              <li>
+                <a href={href(pagePath(id))}>{t.pages[id].nav}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="column">
+        <h2 class="column-title">{t.footer.resources}</h2>
+        <ul role="list">
+          {
+            resourcePages.map((id) => (
+              <li>
+                <a href={href(pagePath(id))}>{t.pages[id].nav}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="column">
+        <h2 class="column-title">{t.footer.project}</h2>
+        <ul role="list">
+          <li><a href={appLinks.signUp}>{t.footer.app}</a></li>
+          <li>
+            <a href={repositories.organisation} rel="noopener">
+              <Icon name="github" size={14} />
+              {t.footer.github}
+              <span class="sr-only">({t.a11y.external})</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="container legal">
+    <span>© {year} {t.footer.rights}</span>
+    <span class="mono">curl · typed · gated · approved · signed</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--borderColor-default);
+    background: var(--bgColor-default);
+    padding-top: 56px;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 48px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  .tagline {
+    max-width: 34ch;
+    margin-top: 16px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .column-title {
+    margin-bottom: 14px;
+    color: var(--fgColor-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .column ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .column a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    transition: color var(--duration-fast) var(--easing);
+  }
+
+  .column a:hover {
+    color: var(--fgColor-default);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 56px;
+    padding-block: 24px;
+    border-top: 1px solid var(--borderColor-muted);
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  @media (max-width: 860px) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

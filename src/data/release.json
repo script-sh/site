@@ -1,0 +1,21 @@
+{
+  "placeholder": true,
+  "version": "v0.0.0",
+  "publishedAt": "2026-01-01",
+  "repository": "script-sh/cli",
+  "assets": [
+    {
+      "os": "linux",
+      "arch": "amd64",
+      "file": "scriptsh-linux-amd64",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64",
+      "file": "scriptsh-linux-arm64",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "checksumsFile": "SHA256SUMS"
+}
