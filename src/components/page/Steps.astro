@@ -1,0 +1,85 @@
+---
+export type Step = { title: string; body: string }
+
+type Props = { steps: Step[] }
+
+const { steps } = Astro.props
+---
+
+<ol role="list" class="steps">
+  {
+    steps.map((step, index) => (
+      <li class="step">
+        <span class="n mono">{String(index + 1).padStart(2, '0')}</span>
+        <div class="text">
+          <h3 class="title">{step.title}</h3>
+          <p class="body" set:html={step.body} />
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 18px;
+    padding-bottom: 26px;
+  }
+
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--borderColor-accent-muted);
+  }
+
+  .n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--borderColor-accent-muted);
+    border-radius: 50%;
+    background: var(--bgColor-default);
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+  }
+
+  .text {
+    min-width: 0;
+    padding-top: 8px;
+  }
+
+  .title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .body {
+    margin-top: 6px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .body :global(code) {
+    overflow-wrap: anywhere;
+    padding: 1px 6px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-default);
+    font-size: 0.85em;
+  }
+</style>

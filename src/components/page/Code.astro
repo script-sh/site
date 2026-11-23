@@ -1,0 +1,159 @@
+---
+import { highlight, type Language } from '../../lib/highlight'
+import Icon from '../Icon.astro'
+
+type Props = {
+  code: string
+  lang?: Language
+  label?: string
+  copy?: string
+  copyLabel?: string
+  copiedLabel?: string
+  wrap?: boolean
+}
+
+const { code, lang = 'text', label, copy, copyLabel, copiedLabel, wrap = false } = Astro.props
+const lines = highlight(code, lang)
+---
+
+<figure class="terminal code">
+  {
+    (label || copy) && (
+      <figcaption class="bar">
+        <span class="dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        {label && <span class="label">{label}</span>}
+        {copy && (
+          <button type="button" class="copy" data-copy={copy} data-copied={copiedLabel}>
+            <Icon name="copy" size={13} />
+            <span data-copy-text>{copyLabel}</span>
+          </button>
+        )}
+      </figcaption>
+    )
+  }
+  <pre class:list={['body', { wrap }]}><code>{lines.map((line) => (
+    <span class="line">{line.map((token) => token.kind === 'plain' ? token.text : <span class={`t-${token.kind}`}>{token.text}</span>)}</span>
+  ))}</code></pre>
+</figure>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.code [data-copy]')) {
+    const text = button.querySelector<HTMLElement>('[data-copy-text]')
+    const idle = text?.textContent ?? ''
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '')
+        if (text) text.textContent = button.dataset.copied ?? idle
+        setTimeout(() => {
+          if (text) text.textContent = idle
+        }, 1600)
+      } catch {}
+    })
+  }
+</script>
+
+<style>
+  .code {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    padding: 6px 8px 6px 14px;
+    border-bottom: 1px solid var(--terminal-borderColor);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .label {
+    overflow: hidden;
+    color: var(--terminal-mutedColor);
+    font-size: 11.5px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    margin-left: auto;
+    padding: 0 9px;
+    border: 1px solid var(--terminal-borderColor);
+    border-radius: var(--borderRadius-small);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--terminal-fgColor);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .body {
+    margin: 0;
+    padding: 14px 16px 16px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .body.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .line {
+    display: block;
+    min-height: 1.7em;
+  }
+
+  .t-key,
+  .t-accent {
+    color: var(--terminal-key);
+  }
+
+  .t-string,
+  .t-ok,
+  .t-prompt {
+    color: var(--terminal-string);
+  }
+
+  .t-number,
+  .t-warn {
+    color: var(--terminal-warn);
+  }
+
+  .t-fail {
+    color: var(--terminal-fail);
+  }
+
+  .t-punct,
+  .t-comment,
+  .t-muted {
+    color: var(--terminal-mutedColor);
+  }
+</style>

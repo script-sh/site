@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content'
+import { copy } from '../../copy/changelog'
+import { history } from '../../data/history'
+import { repositories } from '../../data/site'
+import type { Locale } from '../../i18n'
+import { localizePath } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const live = (await getCollection('changelog')).map((entry) => entry.data)
+const past = history.map((entry) => ({
+  ...entry,
+  title: entry.title[locale],
+  body: entry.body[locale],
+}))
+
+const month = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-RU' : 'en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const day = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-RU' : 'en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+function groupByMonth<T extends { date: string }>(entries: T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>()
+  for (const entry of entries) {
+    const key = entry.date.slice(0, 7)
+    groups.set(key, [...(groups.get(key) ?? []), entry])
+  }
+  return [...groups.entries()]
+}
+
+const label = (key: string) => month.format(new Date(`${key}-01T00:00:00Z`))
+---
+
+<Page locale={locale} id="changelog" eyebrow={c.eyebrow} icon="history" related={['download', 'docs', 'security']}>
+  <section class="section changelog">
+    <div class="container container-narrow">
+      <div class="feeds">
+        <a class="feed" href={localizePath(locale, '/changelog.xml')}>
+          <Icon name="rss" size={14} />
+          {c.rss}
+        </a>
+        <a class="feed" href={`${repositories.cli}/releases`} rel="noopener">
+          <Icon name="github" size={14} />
+          {c.releases}
+        </a>
+      </div>
+
+      {
+        live.length === 0 ? (
+          <p class="notice">{c.placeholder}</p>
+        ) : (
+          <div class="block">
+            <h2 class="block-title">{c.latest}</h2>
+            {groupByMonth(live).map(([key, entries]) => (
+              <section class="month" aria-labelledby={`live-${key}`}>
+                <h3 class="month-title mono" id={`live-${key}`}>
+                  {label(key)}
+                </h3>
+                <ol role="list" class="entries">
+                  {entries.map((entry) => (
+                    <li class:list={['entry', entry.kind]}>
+                      <time class="date mono" datetime={entry.date}>
+                        {day.format(new Date(`${entry.date}T00:00:00Z`))}
+                      </time>
+                      <div class="text">
+                        <p class="meta">
+                          <span class="repo mono">{entry.repo}</span>
+                          {entry.kind === 'release' && <span class="badge">{c.release}</span>}
+                        </p>
+                        <p class="title">
+                          {entry.url ? (
+                            <a href={entry.url} rel="noopener">
+                              {entry.title}
+                            </a>
+                          ) : (
+                            entry.title
+                          )}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="block">
+        <h2 class="block-title">{c.historyTitle}</h2>
+        <p class="block-lead">{c.historyLead}</p>
+        {
+          groupByMonth(past).map(([key, entries]) => (
+            <section class="month" aria-labelledby={`past-${key}`}>
+              <h3 class="month-title mono" id={`past-${key}`}>
+                {label(key)}
+              </h3>
+              <ol role="list" class="entries">
+                {entries.map((entry) => (
+                  <li class="entry">
+                    <time class="date mono" datetime={entry.date}>
+                      {day.format(new Date(`${entry.date}T00:00:00Z`))}
+                    </time>
+                    <div class="text">
+                      <p class="meta">
+                        {entry.repos.map((repo) => (
+                          <span class="repo mono">{repo}</span>
+                        ))}
+                      </p>
+                      <p class="title">{entry.title}</p>
+                      <p class="body">{entry.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .changelog {
+    padding-top: 8px;
+  }
+
+  .feeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .feed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-default);
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .feed:hover {
+    color: var(--fgColor-default);
+    border-color: var(--borderColor-neutral-emphasis);
+  }
+
+  .notice {
+    margin-top: 28px;
+    padding: 14px 16px;
+    border: 1px dashed var(--borderColor-attention-muted);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+    font-size: var(--fs-small);
+  }
+
+  .block {
+    margin-top: 48px;
+  }
+
+  .block-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .block-lead {
+    margin-top: 8px;
+    color: var(--fgColor-muted);
+  }
+
+  .month {
+    margin-top: 32px;
+  }
+
+  .month-title {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--borderColor-default);
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .entries {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--borderColor-muted);
+  }
+
+  .date {
+    padding-top: 3px;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .repo,
+  .badge {
+    padding: 1px 7px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-muted);
+    font-size: 11px;
+  }
+
+  .badge {
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .title {
+    margin-top: 6px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .title a {
+    color: var(--fgColor-default);
+    text-decoration: underline;
+    text-decoration-color: var(--borderColor-accent-muted);
+    text-underline-offset: 3px;
+  }
+
+  .body {
+    margin-top: 4px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 520px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+</style>

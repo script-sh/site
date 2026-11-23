@@ -1,0 +1,138 @@
+---
+import { copy } from '../../copy/signing'
+import { origins } from '../../data/site'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Code from '../page/Code.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Steps from '../page/Steps.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+
+const signature = `untrusted comment: signature from script.sh
+RUQaGXwC0EvhHOn0P0Ma0V9JcVhWf3o0cM4lQd2t…
+trusted comment: script.sh 2 playbook=0193a7c2-… version=0193b1e8-…
+  number=4 sha256=9f3c2e7a…b41d compiler=12 key=7F3A19C2D04BE21C
+ZbB0x4pDq2m8k1vT0yHw3s…`
+
+const jobComment = `script.sh-job 1 job=0193c4d1-… machine=0193a0f7-… kind=apply
+  version=0193b1e8-… not_after=1795392000 key=7F3A19C2D04BE21C`
+
+const byHand = `$ curl -fsS ${origins.api}/api/v1/signing-key
+{"enabled": true, "key_id": "7F3A19C2D04BE21C", "public_key": "RWQaGXwC…"}
+$ curl -fsSo script.sh ${origins.api}/pull/<version>
+$ curl -fsSo script.sh.minisig ${origins.api}/pull/<version>/signature
+$ minisign -V -P RWQaGXwC… -m script.sh -x script.sh.minisig
+Signature and comment signature verified
+Trusted comment: script.sh 2 playbook=… number=4 sha256=9f3c2e7a…b41d …
+$ sha256sum script.sh
+9f3c2e7a…b41d  script.sh`
+
+const drift = `$ curl -fsSL ${origins.api}/pull/<version> | sudo env SCRIPTSH_CHECK=1 bash
+script.sh: [1/5] package nginx
+script.sh: [2/5] template /etc/nginx/conf.d/site.conf
+script.sh: [2/5] would change
+script.sh: [3/5] service nginx
+script.sh: [4/5] command systemctl reload nginx
+script.sh: [4/5] not checked: it runs a command
+script.sh: [5/5] cron db-backup
+script.sh: checked 5 steps; would change: 2; not checked: 4
+$ echo $?
+3`
+---
+
+<Page locale={locale} id="signing" eyebrow={c.eyebrow} icon="signature" related={['security', 'fleet', 'playbooks']}>
+  <div slot="visual">
+    <Code code={signature} lang="text" label={c.visualLabel} />
+  </div>
+
+  <Section id="when" title={c.when.title} lead={c.when.lead}>
+    <Points points={c.when.points} />
+  </Section>
+
+  <Section id="covers" title={c.covers.title} lead={c.covers.lead} muted>
+    <Table head={c.covers.head} rows={c.covers.rows} />
+    <div class="job">
+      <div>
+        <h3 class="h3">{c.covers.jobTitle}</h3>
+        <p class="muted para">{c.covers.jobBody}</p>
+      </div>
+      <Code code={jobComment} lang="text" label="trusted comment · job" />
+    </div>
+  </Section>
+
+  <Section id="verify" title={c.verify.title}>
+    <div class="two">
+      <Steps steps={c.verify.steps} />
+      <div>
+        <h3 class="sub">{c.verify.byHand}</h3>
+        <Code code={byHand} lang="output" label="minisign" />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="drift" title={c.drift.title} lead={c.drift.lead} muted>
+    <div class="two">
+      <Points points={c.drift.points} columns={2} />
+      <Code code={drift} lang="output" label={c.drift.outputLabel} />
+    </div>
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .job {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 32px;
+    align-items: center;
+    margin-top: 40px;
+  }
+
+  .para {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .two :global(.points.cols-2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sub {
+    margin-bottom: 14px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .job,
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

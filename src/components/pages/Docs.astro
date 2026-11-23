@@ -1,0 +1,117 @@
+---
+import { copy } from '../../copy/docs'
+import { dictFor, docPages, type Locale, localizePath, pagePath } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import { pageIcon } from '../../lib/features'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale].hub
+const t = dictFor(locale)
+---
+
+<Page locale={locale} id="docs" eyebrow={c.eyebrow} icon="book" related={[...c.moreItems]}>
+  <section class="section guides">
+    <div class="container">
+      <h2 class="eyebrow">{c.guides}</h2>
+      <ul role="list" class="grid">
+        {
+          docPages.map((id, index) => (
+            <li>
+              <a class="guide" href={localizePath(locale, pagePath(id))}>
+                <span class="num mono">0{index + 1}</span>
+                <span class="icon">
+                  <Icon name={pageIcon(id)} size={18} />
+                </span>
+                <span class="name">{t.pages[id].nav}</span>
+                <span class="short">{t.pages[id].short}</span>
+                <span class="go">
+                  <Icon name="arrowRight" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .guides {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .guide {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 26px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+    transition: border-color var(--duration-medium) var(--easing);
+  }
+
+  .guide:hover {
+    border-color: var(--borderColor-accent-muted);
+  }
+
+  .num {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .name {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .short {
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .go {
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--fgColor-accent);
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import { copy } from '../../copy/docs'
+import { copy as operators } from '../../copy/operators'
+import { claudeCodeCommand, claudeDesktopConfig, mcpUrl } from '../../data/mcp'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Code from '../page/Code.astro'
+import Section from '../page/Section.astro'
+import Steps from '../page/Steps.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale].mcp
+const o = operators[locale].tools
+const t = dictFor(locale)
+const copyProps = { copyLabel: t.a11y.copy, copiedLabel: t.a11y.copied }
+---
+
+<Page locale={locale} id="docs/mcp" eyebrow={c.eyebrow} icon="plug" related={['operators', 'change-requests', 'security']}>
+  <section class="section doc">
+    <div class="container doc-grid">
+      <Steps steps={c.steps} />
+      <aside class="side">
+        <Code code={mcpUrl} lang="text" label={c.urlLabel} copy={mcpUrl} {...copyProps} />
+        <Code code={`$ ${claudeCodeCommand}`} lang="shell" label={c.claudeCode} copy={claudeCodeCommand} {...copyProps} />
+        <Code code={claudeDesktopConfig} lang="json" label={c.claudeDesktop} />
+      </aside>
+    </div>
+  </section>
+
+  <Section id="tools" title={c.toolsTitle} lead={o.lead} muted>
+    <Table head={o.head} rows={o.rows} mono={[0]} />
+    <p class="note">{o.note}</p>
+  </Section>
+
+  <Section id="try" title={c.tryTitle}>
+    <Table head={c.triesHead} rows={c.tries} mono={[1]} />
+  </Section>
+
+  <Section id="errors" title={c.errorsTitle} muted>
+    <Table head={c.errorsHead} rows={c.errors} mono={[0]} />
+    <h3 class="h3 stop">{c.stopTitle}</h3>
+    <p class="muted para">{c.stopBody}</p>
+  </Section>
+</Page>
+
+<style>
+  .doc {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .note {
+    max-width: 72ch;
+    margin-top: 20px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .stop {
+    margin-top: 40px;
+  }
+
+  .para {
+    max-width: 70ch;
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .doc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

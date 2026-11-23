@@ -1,0 +1,42 @@
+---
+import { copy } from '../../copy/docs'
+import type { Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Section from '../page/Section.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale].cli
+---
+
+<Page locale={locale} id="docs/cli" eyebrow={c.eyebrow} icon="terminal" related={['download', 'fleet', 'signing']}>
+  <Section id="commands" title={c.commandsTitle}>
+    <Table head={c.head} rows={c.commands} mono={[0]} />
+  </Section>
+
+  <Section id="run" title={c.runTitle} muted>
+    <Table head={c.runHead} rows={c.runFlags} mono={[0]} />
+    <p class="note">{c.runNote}</p>
+  </Section>
+
+  <Section id="agent" title={c.agentTitle}>
+    <Table head={c.agentHead} rows={c.agent} mono={[0]} />
+    <p class="note">{c.agentNote}</p>
+  </Section>
+
+  <Section id="env" title={c.envTitle} muted>
+    <Table head={c.envHead} rows={c.env} mono={[0]} />
+  </Section>
+</Page>
+
+<style>
+  .note {
+    max-width: 72ch;
+    margin-top: 20px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+</style>

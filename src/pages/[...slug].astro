@@ -1,6 +1,18 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import StubPage from '../components/StubPage.astro'
+import Assistant from '../components/pages/Assistant.astro'
+import Changelog from '../components/pages/Changelog.astro'
+import ChangeRequests from '../components/pages/ChangeRequests.astro'
+import CliReference from '../components/pages/CliReference.astro'
+import Docs from '../components/pages/Docs.astro'
+import Download from '../components/pages/Download.astro'
+import Fleet from '../components/pages/Fleet.astro'
+import GettingStarted from '../components/pages/GettingStarted.astro'
+import McpGuide from '../components/pages/McpGuide.astro'
+import Operators from '../components/pages/Operators.astro'
+import Playbooks from '../components/pages/Playbooks.astro'
+import Security from '../components/pages/Security.astro'
+import Signing from '../components/pages/Signing.astro'
 import { defaultLocale, type Locale, locales, type PageId, pageIds } from '../i18n'
 
 export const getStaticPaths = (() =>
@@ -13,7 +25,24 @@ export const getStaticPaths = (() =>
 
 type Props = { locale: Locale; id: PageId }
 
+const pages = {
+  assistant: Assistant,
+  playbooks: Playbooks,
+  fleet: Fleet,
+  'change-requests': ChangeRequests,
+  signing: Signing,
+  operators: Operators,
+  security: Security,
+  download: Download,
+  changelog: Changelog,
+  docs: Docs,
+  'docs/getting-started': GettingStarted,
+  'docs/mcp': McpGuide,
+  'docs/cli': CliReference,
+} satisfies Record<PageId, unknown>
+
 const { locale, id } = Astro.props
+const Component = pages[id]
 ---
 
-<StubPage locale={locale} id={id} />
+<Component locale={locale} />

@@ -680,7 +680,7 @@ const railIcons = ['sparkles', 'layers', 'server', 'inbox'] as const
     }
 
     .grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .side {
@@ -701,7 +701,7 @@ const railIcons = ['sparkles', 'layers', 'server', 'inbox'] as const
 
   @media (max-width: 600px) {
     .body {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .rail {

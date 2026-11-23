@@ -55,6 +55,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/copy/**", "src/components/pages/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noTemplateCurlyInString": "off"
+          }
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,358 @@
+---
+import { copy } from '../../copy/fleet'
+import { installCommand } from '../../data/release'
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Code from '../page/Code.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Steps from '../page/Steps.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const downloadHref = localizePath(locale, pagePath('download'))
+const enrolSteps = c.enrol.steps.map((step) => ({
+  ...step,
+  body: step.body.replace('DOWNLOAD', downloadHref),
+}))
+
+const machines = [
+  { name: 'web-01', labels: ['role=web', 'env=prod'], os: 'Debian 12', state: 'clean' },
+  { name: 'web-02', labels: ['role=web', 'env=prod'], os: 'Debian 12', state: 'clean' },
+  { name: 'web-03', labels: ['role=web', 'env=prod'], os: 'Ubuntu 24.04', state: 'drift' },
+  { name: 'db-01', labels: ['role=db', 'env=prod'], os: 'Ubuntu 24.04', state: 'applied' },
+] as const
+
+const result = `● job 7c1e9a   apply  shop-edge v4   web-03
+✓ [1/4] assert    ok        0.1s
+✓ [2/4] package   changed   6.8s   nginx
+✓ [3/4] file      changed   0.0s   /etc/nginx/conf.d/shop.conf
+✓ [4/4] service   ok        0.4s   nginx
+→ finished · ok · 7.3s`
+---
+
+<Page locale={locale} id="fleet" eyebrow={c.eyebrow} icon="server" related={['download', 'signing', 'change-requests']}>
+  <div slot="visual" class="fleet card" role="img" aria-label={c.visual.label}>
+    <div class="fleet-head" aria-hidden="true">
+      <span class="fleet-title">{c.visual.title}</span>
+      <span class="online"><i></i>4 {c.visual.online}</span>
+    </div>
+    <div class="fleet-table" aria-hidden="true">
+      <div class="row head">
+        {c.visual.columns.map((column) => <span>{column}</span>)}
+      </div>
+      {
+        machines.map((machine) => (
+          <div class="row">
+            <span class="machine mono">
+              <Icon name="server" size={14} />
+              {machine.name}
+            </span>
+            <span class="labels">
+              {machine.labels.map((label) => (
+                <span class="label mono">{label}</span>
+              ))}
+            </span>
+            <span class="os">{machine.os}</span>
+            <span class:list={['state', machine.state]}>{c.visual[machine.state]}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <Section id="enrol" title={c.enrol.title} lead={c.enrol.lead}>
+    <div class="two">
+      <Steps steps={enrolSteps} />
+      <Code code={`$ ${installCommand}`} lang="shell" label="root@web-01" wrap />
+    </div>
+  </Section>
+
+  <Section id="facts" title={c.facts.title} lead={c.facts.lead} muted>
+    <div class="two">
+      <dl class="facts card">
+        <p class="facts-title mono">{c.facts.cardTitle}</p>
+        {
+          c.facts.items.map(([key, value]) => (
+            <div class="fact">
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="collected">
+        <ul role="list" class="list">
+          {
+            c.facts.collected.map((item) => (
+              <li>
+                <Icon name="check" size={15} />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="never">
+          <Icon name="lock" size={15} />
+          <span>{c.facts.never}</span>
+        </p>
+        <p class="muted small">{c.facts.heartbeat}</p>
+        <h3 class="h3 labels-title">{c.labels.title}</h3>
+        <p class="muted small">{c.labels.body}</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="jobs" title={c.jobs.title} lead={c.jobs.lead}>
+    <Points points={c.jobs.points} columns={4} />
+    <div class="result">
+      <Code code={result} lang="output" label={c.jobs.resultLabel} />
+    </div>
+  </Section>
+
+  <Section id="history" title={c.history.title} muted>
+    <Points points={c.history.points} />
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .fleet {
+    overflow: hidden;
+  }
+
+  .fleet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--borderColor-muted);
+  }
+
+  .fleet-title {
+    font-weight: 600;
+  }
+
+  .online {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-micro);
+  }
+
+  .online i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fgColor-success);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr 0.8fr;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 18px;
+    font-size: 12.5px;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .row.head {
+    background: var(--bgColor-muted);
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+  }
+
+  .machine {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .machine :global(svg) {
+    color: var(--fgColor-subtle);
+  }
+
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .label {
+    padding: 1px 6px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-muted);
+    font-size: 10.5px;
+  }
+
+  .os {
+    color: var(--fgColor-muted);
+  }
+
+  .state {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: var(--borderRadius-full);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .state.clean,
+  .state.applied {
+    background: var(--bgColor-success-muted);
+    color: var(--fgColor-success);
+  }
+
+  .state.drift {
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .facts {
+    margin: 0;
+    padding: 6px 0;
+  }
+
+  .facts-title {
+    padding: 10px 20px 12px;
+    border-bottom: 1px solid var(--borderColor-muted);
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .fact {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 20px;
+    font-size: var(--fs-small);
+  }
+
+  .fact + .fact {
+    border-top: 1px dashed var(--borderColor-muted);
+  }
+
+  .fact dt {
+    color: var(--fgColor-subtle);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .collected {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .list li {
+    display: flex;
+    gap: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .list :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--fgColor-success);
+  }
+
+  .never {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-default);
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+
+  .never :global(svg) {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--fgColor-accent);
+  }
+
+  .small {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+
+  .labels-title {
+    margin-top: 12px;
+  }
+
+  .result {
+    max-width: 760px;
+    margin-top: 32px;
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .row .labels,
+    .row.head span:nth-child(2) {
+      display: none;
+    }
+
+    .row.head span:nth-child(3) {
+      display: none;
+    }
+
+    .row .os {
+      display: none;
+    }
+
+    .fact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+</style>

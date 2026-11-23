@@ -1,0 +1,289 @@
+---
+import { copy } from '../../copy/change-requests'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Flow from '../page/Flow.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Steps from '../page/Steps.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const [first, ...rest] = c.visual.items
+---
+
+<Page locale={locale} id="change-requests" eyebrow={c.eyebrow} icon="inbox" related={['operators', 'assistant', 'signing']}>
+  <div slot="visual" class="inbox card" role="img" aria-label={c.visual.label}>
+    <div class="inbox-head" aria-hidden="true">
+      <span class="inbox-title">{c.visual.title}</span>
+      <span class="tabs">
+        {c.visual.tabs.map((tab, index) => <span class:list={['tab', { on: index === 0 }]}>{tab}</span>)}
+      </span>
+    </div>
+    <ul class="requests" aria-hidden="true">
+      {
+        first && (
+          <li class="request focus">
+            <div class="request-main">
+              <p class="request-title">{first.title}</p>
+              <p class="request-meta mono">
+                {first.by} · {first.target}
+              </p>
+            </div>
+            <span class:list={['state', first.state]}>{c.visual.states[first.state as keyof typeof c.visual.states]}</span>
+            <div class="decide">
+              <span class="btn-fake primary">
+                <Icon name="check" size={13} />
+                {c.visual.approve}
+              </span>
+              <span class="btn-fake">{c.visual.reject}</span>
+            </div>
+          </li>
+        )
+      }
+      {
+        rest.map((item) => (
+          <li class="request">
+            <div class="request-main">
+              <p class="request-title">{item.title}</p>
+              <p class="request-meta mono">
+                {item.by} · {item.target}
+              </p>
+            </div>
+            <span class:list={['state', item.state]}>{c.visual.states[item.state as keyof typeof c.visual.states]}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <Section id="anatomy" title={c.anatomy.title} lead={c.anatomy.lead}>
+    <Points points={c.anatomy.points} />
+  </Section>
+
+  <Section id="flow" title={c.flow.title}>
+    <Flow nodes={c.flow.nodes} note={c.flow.exits} />
+  </Section>
+
+  <Section id="approval" title={c.approval.title} muted>
+    <div class="two">
+      <Steps steps={c.approval.steps} />
+      <aside class="four-eyes card">
+        <p class="eyes" aria-hidden="true"><Icon name="users" size={18} /></p>
+        <h3 class="h3">{c.fourEyes.title}</h3>
+        <p class="muted small">{c.fourEyes.lead}</p>
+        <ul role="list" class="rules">
+          {
+            c.fourEyes.rules.map((rule) => (
+              <li>
+                <Icon name="check" size={14} />
+                <span>{rule}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </Section>
+
+  <Section id="audit" title={c.audit.title}>
+    <Points points={c.audit.points} />
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .inbox {
+    overflow: hidden;
+  }
+
+  .inbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--borderColor-muted);
+  }
+
+  .inbox-title {
+    font-weight: 600;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+  }
+
+  .tab {
+    padding: 3px 10px;
+    border-radius: var(--borderRadius-small);
+    color: var(--fgColor-muted);
+    font-size: var(--fs-micro);
+  }
+
+  .tab.on {
+    background: var(--bgColor-default);
+    color: var(--fgColor-default);
+    box-shadow: var(--shadow-resting-small);
+  }
+
+  .requests {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .request {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 14px 18px;
+  }
+
+  .request + .request {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .request.focus {
+    background: var(--overlayColor-selected);
+  }
+
+  .request-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .request-meta {
+    margin-top: 2px;
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+  }
+
+  .state {
+    padding: 1px 8px;
+    border-radius: var(--borderRadius-full);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .state.pending {
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+  }
+
+  .state.approved {
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .state.rejected {
+    background: var(--bgColor-danger-muted);
+    color: var(--fgColor-danger);
+  }
+
+  .state.withdrawn {
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-subtle);
+  }
+
+  .decide {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-fake {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-default);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+  }
+
+  .btn-fake.primary {
+    border-color: transparent;
+    background: var(--button-primary-bgColor-rest);
+    color: var(--button-primary-fgColor);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .four-eyes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px;
+  }
+
+  .eyes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .small {
+    font-size: var(--fs-small);
+  }
+
+  .rules {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .rules li {
+    display: flex;
+    gap: 10px;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+
+  .rules :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--fgColor-success);
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -26,6 +26,11 @@
   --site-glow-violet: color-mix(in oklab, var(--brand-violet) 22%, transparent);
   --site-glow-teal: color-mix(in oklab, var(--brand-teal) 16%, transparent);
   --site-grid-line: var(--borderColor-muted);
+  --terminal-key: #a59bff;
+  --terminal-string: #5eead4;
+  --terminal-number: #fbbf24;
+  --terminal-warn: #fbbf24;
+  --terminal-fail: #fb7190;
 
   color-scheme: light;
 }
@@ -335,6 +340,62 @@ pre,
   font-family: var(--font-mono);
   font-size: var(--fs-code);
   line-height: 1.7;
+}
+
+.mod-package {
+  --mod: var(--module-package);
+}
+
+.mod-directory {
+  --mod: var(--module-directory);
+}
+
+.mod-file {
+  --mod: var(--module-file);
+}
+
+.mod-template {
+  --mod: var(--module-template);
+}
+
+.mod-line_in_file {
+  --mod: var(--module-line);
+}
+
+.mod-service {
+  --mod: var(--module-service);
+}
+
+.mod-user {
+  --mod: var(--module-user);
+}
+
+.mod-group {
+  --mod: var(--module-group);
+}
+
+.mod-download {
+  --mod: var(--module-download);
+}
+
+.mod-sysctl {
+  --mod: var(--module-sysctl);
+}
+
+.mod-cron {
+  --mod: var(--module-cron);
+}
+
+.mod-assert {
+  --mod: var(--module-assert);
+}
+
+.mod-command {
+  --mod: var(--module-command);
+}
+
+.mod-raw_shell {
+  --mod: var(--module-raw-shell);
 }
 
 @media (prefers-reduced-motion: no-preference) {

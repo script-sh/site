@@ -1,0 +1,263 @@
+---
+import { copy } from '../../copy/download'
+import { assetUrl, installCommand, release, releaseUrl } from '../../data/release'
+import { appLinks, origins } from '../../data/site'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Code from '../page/Code.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Steps from '../page/Steps.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const copyProps = { copyLabel: t.a11y.copy, copiedLabel: t.a11y.copied }
+
+const manualCommands = `$ curl -fsSLO ${assetUrl('scriptsh-linux-amd64')}
+$ sudo install -m 0755 scriptsh-linux-amd64 /usr/local/bin/scriptsh
+$ curl -fsS ${origins.api}/api/v1/signing-key
+$ sudo scriptsh agent install --server ${origins.api} --key-id <key_id>
+# asks for the machine token; it is never written into the unit file`
+
+const checksumCommands = `$ curl -fsSLO ${assetUrl(release.checksumsFile)}
+$ sha256sum --check --ignore-missing ${release.checksumsFile}
+scriptsh-linux-amd64: OK`
+
+const attestationCommands = `$ gh attestation verify scriptsh-linux-amd64 --repo ${release.repository}
+✓ Verification succeeded!`
+---
+
+<Page locale={locale} id="download" eyebrow={c.eyebrow} icon="download" related={['fleet', 'signing', 'docs/cli']}>
+  <Fragment slot="actions">
+    <a class="btn btn-primary" href={appLinks.connect}>
+      {c.openApp}
+      <Icon name="arrowRight" />
+    </a>
+    <a class="btn btn-secondary" href={releaseUrl} rel="noopener">
+      <Icon name="github" />
+      {c.releaseNotes}
+    </a>
+  </Fragment>
+
+  <div slot="visual" class="release card">
+    {release.placeholder && <p class="notice">{c.placeholder}</p>}
+    <dl class="facts">
+      <div>
+        <dt>{c.version}</dt>
+        <dd class="mono">{release.version}</dd>
+      </div>
+      <div>
+        <dt>{c.published}</dt>
+        <dd class="mono">{release.publishedAt}</dd>
+      </div>
+      <div>
+        <dt>{c.platforms}</dt>
+        <dd>{c.platformsValue}</dd>
+      </div>
+    </dl>
+    <Code code={`$ ${installCommand}`} lang="shell" label={c.install.label} copy={installCommand} wrap {...copyProps} />
+  </div>
+
+  <Section id="install" title={c.install.title} lead={c.install.lead}>
+    <div class="two">
+      <div>
+        <h3 class="sub">{c.install.stepsTitle}</h3>
+        <Steps steps={c.install.steps} />
+      </div>
+      <aside class="safety">
+        <Icon name="signature" size={18} />
+        <p>{c.install.safety}</p>
+      </aside>
+    </div>
+  </Section>
+
+  <Section id="manual" title={c.manual.title} lead={c.manual.lead} muted>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{c.manual.file}</th>
+            <th scope="col">{c.manual.arch}</th>
+            <th scope="col">{c.manual.checksum}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            release.assets.map((asset) => (
+              <tr>
+                <td>
+                  <a class="mono" href={assetUrl(asset.file)}>
+                    {asset.file}
+                  </a>
+                </td>
+                <td class="mono">{asset.arch}</td>
+                <td class="mono hash">{asset.sha256}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub spaced">{c.manual.enrolTitle}</h3>
+    <p class="muted para">{c.manual.enrolLead}</p>
+    <Code code={manualCommands} lang="shell" label="amd64" />
+  </Section>
+
+  <Section id="verify" title={c.verify.title} lead={c.verify.lead}>
+    <div class="verify">
+      <div class="verify-item">
+        <h3 class="sub">{c.verify.checksumTitle}</h3>
+        <p class="muted para">{c.verify.checksumBody}</p>
+        <Code code={checksumCommands} lang="output" />
+      </div>
+      <div class="verify-item">
+        <h3 class="sub">{c.verify.attestationTitle}</h3>
+        <p class="muted para">{c.verify.attestationBody}</p>
+        <Code code={attestationCommands} lang="output" />
+      </div>
+    </div>
+    <p class="note">{c.verify.note}</p>
+  </Section>
+
+  <Section id="upgrade" title={c.upgrade.title} muted>
+    <Points points={c.upgrade.items} />
+  </Section>
+</Page>
+
+<style>
+  .release {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .notice {
+    padding: 12px 14px;
+    border: 1px dashed var(--borderColor-attention-muted);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+    font-size: var(--fs-small);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin: 0;
+  }
+
+  .facts dt {
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .facts dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-small);
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .sub {
+    margin-bottom: 18px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .sub.spaced {
+    margin: 40px 0 8px;
+  }
+
+  .para {
+    margin-bottom: 16px;
+    font-size: 0.9375rem;
+  }
+
+  .safety {
+    display: flex;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--borderColor-success-muted);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-success-muted);
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .safety :global(svg) {
+    flex-shrink: 0;
+    color: var(--fgColor-success);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+  }
+
+  th,
+  td {
+    padding: 12px 16px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    border-bottom: 1px solid var(--borderColor-default);
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+  }
+
+  tr + tr td {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  td a {
+    color: var(--fgColor-accent);
+  }
+
+  .hash {
+    color: var(--fgColor-muted);
+    font-size: 11.5px;
+  }
+
+  .verify {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .note {
+    margin-top: 24px;
+    max-width: 72ch;
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 960px) {
+    .two,
+    .verify {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
