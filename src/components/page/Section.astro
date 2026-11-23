@@ -1,0 +1,40 @@
+---
+type Props = {
+  id?: string
+  eyebrow?: string
+  title: string
+  lead?: string
+  muted?: boolean
+  center?: boolean
+}
+
+const { id, eyebrow, title, lead, muted = false, center = false } = Astro.props
+---
+
+<section class:list={['section', 'page-section', { muted }]} id={id}>
+  <div class="container">
+    <div class:list={['section-head', { center }]}>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2 class="h2">{title}</h2>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
+    <div class="content">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-section {
+    padding-block: clamp(64px, 8vw, 112px);
+  }
+
+  .muted {
+    border-block: 1px solid var(--borderColor-muted);
+    background: var(--bgColor-muted);
+  }
+
+  .content {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+</style>

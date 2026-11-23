@@ -1,0 +1,279 @@
+---
+import { copy } from '../../copy/operators'
+import { claudeCodeCommand, claudeDesktopConfig } from '../../data/mcp'
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Code from '../page/Code.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const v = c.visual
+---
+
+<Page locale={locale} id="operators" eyebrow={c.eyebrow} icon="plug" related={['change-requests', 'assistant', 'docs/mcp']}>
+  <div slot="visual" class="operator card" role="img" aria-label={v.label}>
+    <div class="op-head" aria-hidden="true">
+      <span class="op-icon"><Icon name="plug" size={16} /></span>
+      <span class="op-name">
+        <span class="mono">claude-code</span>
+        <span class="op-kind">{v.kind}</span>
+      </span>
+      <span class="op-actions">
+        <span class="btn-fake"><Icon name="pause" size={12} />{v.pause}</span>
+        <span class="btn-fake danger">{v.revoke}</span>
+      </span>
+    </div>
+    <div class="op-body" aria-hidden="true">
+      <div class="field">
+        <span class="field-label">{v.ceiling}</span>
+        <span class="segmented">
+          {
+            v.levels.map((level, index) => (
+              <span class:list={['seg', { on: index === 1, off: index === 2 }]}>{level}</span>
+            ))
+          }
+        </span>
+        <span class="hint">act · {v.unavailable}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">{v.scope}</span>
+        <span class="pairs">
+          <span>{v.selector}</span><span class="mono chip-s">env=staging</span>
+          <span>{v.playbooks}</span><span class="mono chip-s">{v.all}</span>
+        </span>
+      </div>
+      <div class="field">
+        <span class="field-label">{v.limits}</span>
+        <span class="pairs">
+          {v.limitRows.map(([name, value]) => [<span>{name}</span>, <span class="mono">{value}</span>])}
+        </span>
+      </div>
+      <div class="field">
+        <span class="field-label">{v.key}</span>
+        <span class="key mono">ssok_q7Xv…<span class="muted-s">{v.lastUsed}</span></span>
+      </div>
+    </div>
+  </div>
+
+  <Section id="bounds" title={c.bounds.title} lead={c.bounds.lead}>
+    <Points points={c.bounds.points} />
+  </Section>
+
+  <Section id="tools" title={c.tools.title} lead={c.tools.lead} muted>
+    <Table head={c.tools.head} rows={c.tools.rows} mono={[0]} />
+    <p class="note">{c.tools.note}</p>
+  </Section>
+
+  <Section id="connect" title={c.connect.title} lead={c.connect.lead}>
+    <div class="connect">
+      <Code code={`$ ${claudeCodeCommand}`} lang="shell" label={c.connect.claudeCode} copy={claudeCodeCommand} copyLabel={t.a11y.copy} copiedLabel={t.a11y.copied} />
+      <Code code={claudeDesktopConfig} lang="json" label={c.connect.claudeDesktop} />
+    </div>
+    <a class="link-arrow more" href={localizePath(locale, pagePath('docs/mcp'))}>
+      {c.connect.guide}
+      <Icon name="arrowRight" />
+    </a>
+  </Section>
+
+  <Section id="assistant" title={c.assistant.title} muted>
+    <p class="lead-like">{c.assistant.body}</p>
+    <a class="link-arrow more" href={localizePath(locale, pagePath('assistant'))}>
+      {c.assistant.link}
+      <Icon name="arrowRight" />
+    </a>
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .operator {
+    overflow: hidden;
+  }
+
+  .op-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--borderColor-muted);
+  }
+
+  .op-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .op-name {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+
+  .op-kind {
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .op-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .btn-fake {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    font-size: 11.5px;
+  }
+
+  .btn-fake.danger {
+    color: var(--fgColor-danger);
+    border-color: var(--borderColor-danger-muted);
+  }
+
+  .op-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 6px 14px;
+    align-items: center;
+    padding: 14px 18px;
+    font-size: 12.5px;
+  }
+
+  .field + .field {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .field-label {
+    align-self: start;
+    color: var(--fgColor-subtle);
+    font-size: 11.5px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    justify-self: start;
+    padding: 3px;
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+  }
+
+  .seg {
+    padding: 3px 12px;
+    border-radius: var(--borderRadius-small);
+    color: var(--fgColor-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .seg.on {
+    background: var(--bgColor-default);
+    color: var(--fgColor-accent);
+    box-shadow: var(--shadow-resting-small);
+  }
+
+  .seg.off {
+    color: var(--fgColor-disabled);
+    text-decoration: line-through;
+  }
+
+  .hint {
+    grid-column: 2;
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+  }
+
+  .pairs {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 6px 18px;
+    color: var(--fgColor-muted);
+  }
+
+  .chip-s {
+    justify-self: start;
+    padding: 0 6px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-default);
+  }
+
+  .key {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .muted-s {
+    color: var(--fgColor-subtle);
+    font-family: var(--font-sans);
+  }
+
+  .note {
+    max-width: 72ch;
+    margin-top: 20px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .connect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .more {
+    margin-top: 24px;
+  }
+
+  .lead-like {
+    max-width: 70ch;
+    color: var(--fgColor-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 960px) {
+    .connect {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

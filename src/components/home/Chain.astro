@@ -215,14 +215,14 @@ const targets = [
     }
 
     .targets {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       padding: 28px;
     }
   }
 
   @media (max-width: 600px) {
     .pipeline {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       row-gap: 0;
       margin-top: 40px;
     }
@@ -261,7 +261,7 @@ const targets = [
     }
 
     .targets-diagram {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
 

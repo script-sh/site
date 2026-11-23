@@ -1,0 +1,233 @@
+---
+import { copy } from '../../copy/security'
+import { dictFor, type Locale, localizePath, pagePath } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Flow from '../page/Flow.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const v = c.visual
+---
+
+<Page locale={locale} id="security" eyebrow={c.eyebrow} icon="lock" related={['signing', 'fleet', 'operators']}>
+  <div slot="visual" class="summary" role="img" aria-label={v.label}>
+    <div class="col can" aria-hidden="true">
+      <p class="col-title"><Icon name="check" size={15} />{v.can}</p>
+      <ul>{v.canItems.map((item) => <li>{item}</li>)}</ul>
+    </div>
+    <div class="col cannot" aria-hidden="true">
+      <p class="col-title"><Icon name="lock" size={15} />{v.cannot}</p>
+      <ul>{v.cannotItems.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </div>
+
+  <Section id="threats" title={c.threats.title} lead={c.threats.lead}>
+    <Table head={c.threats.head} rows={c.threats.rows} caption={c.threats.title} />
+  </Section>
+
+  <Section id="agent" title={c.agent.title} lead={c.agent.lead} muted>
+    <Points points={c.agent.points} columns={4} />
+  </Section>
+
+  <Section id="chain" title={c.chain.title}>
+    <Flow nodes={c.chain.nodes} />
+    <p class="center">
+      <a class="link-arrow" href={localizePath(locale, pagePath('signing'))}>
+        {c.agent.more}
+        <Icon name="arrowRight" />
+      </a>
+    </p>
+  </Section>
+
+  <Section id="stored" title={c.stored.title} lead={c.stored.lead} muted>
+    <Table head={c.stored.head} rows={c.stored.rows} caption={c.stored.title} />
+  </Section>
+
+  <Section id="secrets" title={c.secrets.title}>
+    <Points points={c.secrets.points} />
+    <h3 class="h3 signin-title">{c.signin.title}</h3>
+    <ul role="list" class="signin">
+      {
+        c.signin.items.map((item) => (
+          <li>
+            <Icon name="check" size={15} />
+            <span>{item}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+
+  <section class="section report-section" id="report">
+    <div class="container container-narrow">
+      <div class="report card">
+        <span class="report-icon"><Icon name="mail" size={20} /></span>
+        <div>
+          <h2 class="h3">{c.report.title}</h2>
+          <p class="muted report-body">{c.report.body}</p>
+          <p class="report-links">
+            <a class="btn btn-primary btn-small" href={`mailto:${c.report.mail}`}>{c.report.mail}</a>
+            <a class="btn btn-secondary btn-small mono" href="/.well-known/security.txt">{c.report.txt}</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .col {
+    padding: 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .can .col-title :global(svg) {
+    color: var(--fgColor-success);
+  }
+
+  .cannot .col-title :global(svg) {
+    color: var(--fgColor-danger);
+  }
+
+  .col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .col li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  .col li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--borderColor-neutral-emphasis);
+  }
+
+  .center {
+    margin-top: 28px;
+    text-align: center;
+  }
+
+  .signin-title {
+    margin-top: 48px;
+    margin-bottom: 16px;
+  }
+
+  .signin {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
+  }
+
+  .signin li {
+    display: flex;
+    gap: 10px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .signin :global(svg) {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: var(--fgColor-success);
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  .report-section {
+    padding-top: 32px;
+    padding-bottom: 0;
+  }
+
+  .report {
+    display: flex;
+    gap: 18px;
+    padding: 26px;
+  }
+
+  .report-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .report-body {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .report-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .summary,
+    .signin {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report {
+      flex-direction: column;
+    }
+  }
+</style>

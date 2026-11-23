@@ -1,0 +1,60 @@
+---
+import Icon from '../Icon.astro'
+
+type Props = { title: string; items: string[] }
+
+const { title, items } = Astro.props
+---
+
+<aside class="limits">
+  <h3 class="title"><Icon name="alert" size={16} />{title}</h3>
+  <ul role="list">{items.map((item) => <li>{item}</li>)}</ul>
+</aside>
+
+<style>
+  .limits {
+    padding: 22px 24px;
+    border: 1px solid var(--borderColor-attention-muted);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-attention-muted);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .title :global(svg) {
+    color: var(--fgColor-attention);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fgColor-attention);
+    opacity: 0.6;
+  }
+</style>

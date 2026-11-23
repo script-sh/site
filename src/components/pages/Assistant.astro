@@ -1,0 +1,273 @@
+---
+import { copy } from '../../copy/assistant'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Flow from '../page/Flow.astro'
+import Limits from '../page/Limits.astro'
+import Points from '../page/Points.astro'
+import Section from '../page/Section.astro'
+import Table from '../page/Table.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale]
+const t = dictFor(locale)
+const v = c.visual
+---
+
+<Page locale={locale} id="assistant" eyebrow={c.eyebrow} icon="sparkles" related={['operators', 'change-requests', 'playbooks']}>
+  <div slot="visual" class="chat card" role="img" aria-label={v.label}>
+    <div class="messages" aria-hidden="true">
+      <p class="user">{v.user}</p>
+      <div class="answer">
+        <span class="avatar"><Icon name="sparkles" size={12} /></span>
+        <div class="answer-body">
+          <p>{v.reply}</p>
+          <div class="cr">
+            <p class="cr-kind"><Icon name="inbox" size={13} />{v.card.kind}</p>
+            <p class="cr-title">
+              {v.card.title}
+              <span class="cr-state">{v.card.state}</span>
+            </p>
+            <p class="cr-meta mono">{v.card.meta}</p>
+            <span class="cr-open">{v.card.open}<Icon name="arrowRight" size={12} /></span>
+          </div>
+          <p class="sources mono">{v.sources}</p>
+          <p class="follow">{v.followUps.map((f) => <span>{f}</span>)}</p>
+        </div>
+      </div>
+    </div>
+    <div class="composer" aria-hidden="true">
+      <span>{v.composer}</span>
+      <span class="mic"><Icon name="mic" size={14} /></span>
+    </div>
+  </div>
+
+  <Section id="does" title={c.does.title} lead={c.does.lead}>
+    <Points points={c.does.points} columns={4} />
+  </Section>
+
+  <Section id="how" title={c.how.title} lead={c.how.lead}>
+    <Flow nodes={c.how.nodes} />
+    <div class="spaced">
+      <Table head={c.how.head} rows={c.how.rows} mono={[0]} />
+    </div>
+  </Section>
+
+  <Section id="cannot" title={c.cannot.title} muted>
+    <ul role="list" class="cannot">
+      {
+        c.cannot.items.map((item) => (
+          <li>
+            <Icon name="lock" size={16} />
+            <div>
+              <h3 class="item-title">{item.title}</h3>
+              <p class="muted item-body">{item.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="models" title={c.models.title}>
+    <Points points={c.models.points} />
+  </Section>
+
+  <section class="section limits-section">
+    <div class="container container-narrow">
+      <Limits title={t.common.limits} items={c.limits} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .chat {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .user {
+    align-self: flex-end;
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--bgColor-muted);
+    border: 1px solid var(--borderColor-default);
+    font-size: var(--fs-small);
+  }
+
+  .answer {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    color: #fff;
+  }
+
+  .answer-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+
+  .cr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  .cr-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fgColor-subtle);
+    font-size: 11px;
+  }
+
+  .cr-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .cr-state {
+    padding: 1px 8px;
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-attention-muted);
+    color: var(--fgColor-attention);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .cr-meta {
+    color: var(--fgColor-muted);
+    font-size: 11.5px;
+  }
+
+  .cr-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fgColor-accent);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .sources {
+    color: var(--fgColor-subtle);
+    font-size: 10.5px;
+  }
+
+  .follow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .follow span {
+    padding: 4px 10px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-full);
+    color: var(--fgColor-muted);
+    font-size: 11.5px;
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 16px;
+    padding: 10px 10px 10px 14px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-small);
+  }
+
+  .mic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--button-primary-bgColor-rest);
+    color: var(--button-primary-fgColor);
+  }
+
+  .spaced {
+    margin-top: 48px;
+  }
+
+  .cannot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .cannot li {
+    display: flex;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+  }
+
+  .cannot li > :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--fgColor-danger);
+  }
+
+  .item-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .item-body {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .limits-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 760px) {
+    .cannot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

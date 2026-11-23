@@ -33,13 +33,6 @@ export const en = {
       short: 'Ask in your own words; it looks things up, builds playbooks and proposes changes.',
       title: 'The assistant',
       lead: 'One AI that navigates, builds, checks and proposes — with exactly the rights of an operator, and no more.',
-      outline: [
-        'A live chat: the request, the cards it answers with, the change request it opens',
-        'What it can reach: capabilities, the same ones any operator has, under the same ceiling',
-        'What it can never do: approve, publish or apply on its own',
-        'Voice may ask, never approve',
-        'Your own model and key, or the platform allowance; budgets per workspace',
-      ],
     },
     playbooks: {
       nav: 'Playbooks and the gate',
@@ -47,14 +40,6 @@ export const en = {
         'Typed steps from 14 modules, versioned and content-addressed, checked before they can be served.',
       title: 'Playbooks and the gate',
       lead: 'A playbook is a list of typed steps. Every version is frozen, content-addressed and checked by the gate before anything can serve it.',
-      outline: [
-        'The 14 modules, each with known effects: package, file, service, user, cron and the rest',
-        'Versions: immutable, SHA-256 addressed, a new link for every change',
-        'The gate: schema, allowlist, bashlex, shellcheck and workspace policies — blocking',
-        'The advisory review: an AI risk analysis on every version',
-        'One version, many targets: Bash, Dockerfile, cloud-init and Ansible',
-        'Rollback: restore any earlier version as a new one',
-      ],
     },
     fleet: {
       nav: 'Fleet and the agent',
@@ -62,26 +47,12 @@ export const en = {
         'Enrol a server with one command; the agent reports facts and applies only signed jobs.',
       title: 'Fleet and the agent',
       lead: 'One command enrols a server. The agent on it reports what it is, takes signed jobs over an outbound long poll and reports every step.',
-      outline: [
-        'Enrolment: the install one-liner, a credential per machine, labels and groups',
-        'Facts: OS, architecture, packages, services, disk and memory',
-        'Jobs: apply a version or check for drift, to one machine or a selector',
-        'Per-step results, run history and vulnerabilities from reported packages',
-        'No inbound port: the agent calls out, nothing calls in',
-      ],
     },
     'change-requests': {
       nav: 'Change requests and four-eyes',
       short: 'AI proposes, people approve. With four-eyes on, it takes two.',
       title: 'Change requests and four-eyes',
       lead: 'An AI proposes a change and the machines it targets. Nothing is published or applied until a person approves it — or two, with four-eyes on.',
-      outline: [
-        'Anatomy of a change request: the steps, the explanation, the rollout',
-        'The inbox: approve, reject, see what the gate and the review found',
-        'Four-eyes: a second admin, and why a signed version cannot be rejected',
-        'Rollout: the worker dispatches signed jobs and collects per-step results',
-        'Withdraw, roll back, audit',
-      ],
     },
     signing: {
       nav: 'Signing and drift checks',
@@ -89,13 +60,6 @@ export const en = {
         'Every servable version is signed. Drift checks ask what would change, without changing it.',
       title: 'Signing and drift checks',
       lead: 'A version is signed once, when it becomes servable. The agent verifies the signature and the hash before a single byte runs — and drift checks tell you when a machine moved.',
-      outline: [
-        'Signed once: when a version becomes servable, never on request',
-        'What is signed: the trusted comment, the SHA-256 of the exact bytes, the key',
-        'Verification on the machine: pinned key, loud rotation, nothing unverified executes',
-        'Jobs are signed at dispatch, bound to one machine and a deadline',
-        'Drift checks: the same script in check mode, changing nothing',
-      ],
     },
     operators: {
       nav: 'Operators and MCP',
@@ -103,64 +67,56 @@ export const en = {
         'Give Claude, Cursor or your own client a key with a ceiling, a scope and a rate limit.',
       title: 'Operators and MCP',
       lead: 'Connect any MCP client as an operator: its own key, a risk ceiling, a scope and limits. It can read and propose; it can never approve.',
-      outline: [
-        'Operators: keys shown once, read or propose ceiling, selectors and playbook scopes',
-        'The MCP server: the capabilities an operator sees as tools',
-        'Connect Claude Code, Cursor or your own client in one line',
-        'Limits: calls per minute, open change requests, checks per day',
-        'Pause, revoke, freeze every operator — the next call is refused',
-        'Every call recorded, refusals included',
-      ],
     },
     security: {
       nav: 'Security',
       short: 'What the agent can and cannot do, how signing works, and what we store.',
       title: 'Security',
       lead: 'What the agent can and cannot do, how a script is signed and verified, and exactly what the platform keeps.',
-      outline: [
-        'The threat model in one page: a compromised model, a leaked key, a tampered script',
-        'What the agent can do, and what it cannot',
-        'How signing works, end to end, with the verification code open source',
-        'What we store and for how long: facts, pull events, operator events — never secret values',
-        'Sign-in: two-factor, sessions, tokens and their scopes',
-        'Reporting a vulnerability',
-      ],
     },
     download: {
       nav: 'Download',
       short: 'The scriptsh CLI and agent: one static binary for Linux.',
       title: 'Download scriptsh',
       lead: 'One static Go binary: the command-line client and the agent. Linux, amd64 and arm64.',
-      outline: [
-        'The install one-liner, with a machine token from the app',
-        'Manual download for each architecture',
-        'Verify the checksum, then the build attestation',
-        'Upgrade and uninstall',
-      ],
     },
     changelog: {
       nav: 'Changelog',
       short: 'What shipped, from releases and merged pull requests.',
       title: 'Changelog',
       lead: 'What shipped and when, generated at build time from releases and merged pull requests.',
-      outline: [
-        'CLI releases, newest first, with links to their notes and checksums',
-        'Platform changes grouped by week, from merged pull requests',
-        'An RSS feed',
-      ],
     },
     docs: {
       nav: 'Docs',
       short: 'Getting started, the CLI, MCP and the API.',
       title: 'Documentation',
       lead: 'Where to start, and where each reference lives.',
-      outline: [
-        'Getting started: connect a server, create a playbook, approve a change',
-        'The CLI and the agent',
-        'Connecting an MCP client',
-        'The API reference, generated from the OpenAPI contract',
-      ],
     },
+    'docs/getting-started': {
+      nav: 'Getting started',
+      short: 'Sign up, connect a server, publish a playbook, check for drift, ask the assistant.',
+      title: 'Getting started',
+      lead: 'From an empty workspace to a server that applies a signed playbook — in five short steps.',
+    },
+    'docs/mcp': {
+      nav: 'MCP guide',
+      short: 'Connect Claude Code, Claude Desktop or your own client with an operator key.',
+      title: 'Connect an AI client over MCP',
+      lead: 'Give an AI client its own operator key and it sees, as tools, exactly what that operator may do — and nothing it may not.',
+    },
+    'docs/cli': {
+      nav: 'CLI reference',
+      short: 'Every scriptsh command on one page.',
+      title: 'CLI quick reference',
+      lead: 'scriptsh is one static Go binary: the command-line client, the SSH runner and the agent.',
+    },
+  },
+  common: {
+    related: 'Related',
+    limits: 'Limits, stated plainly',
+    example: 'Example',
+    onThisPage: 'On this page',
+    illustrative: 'Illustrative data',
   },
   home: {
     hero: {
@@ -293,34 +249,11 @@ export const en = {
     },
     cta: {
       title: 'Connect your first server in a minute',
-      lead: 'Create a workspace, copy one line from the Fleet page and run it on the server. It appears with its facts before you ask anything.',
+      lead: 'Sign up and the app opens Connect your first server: copy one line, run it on the server as root. It appears with its facts, and a first thing to ask.',
       primary: 'Open the app',
       secondary: 'Download the CLI',
       terminalLabel: 'Install the agent',
     },
-  },
-  stub: {
-    badge: 'Being written',
-    outlineTitle: 'What this page will cover',
-    note: 'This page is planned. Until it is written, the app and the home page tell the story.',
-    back: 'Back to the home page',
-  },
-  download: {
-    placeholder:
-      'Placeholder: no release is published yet. The version and checksums below are filled in from one data file when the first release ships.',
-    version: 'Version',
-    published: 'Published',
-    install: 'Install the agent',
-    installNote: 'Copy the line with your token from the Fleet page of the app.',
-    manual: 'Manual download',
-    file: 'File',
-    arch: 'Architecture',
-    checksum: 'SHA-256',
-    verify: 'Verify a download',
-  },
-  changelog: {
-    placeholder:
-      'Placeholder: entries are generated at build time from GitHub releases and merged pull requests once the repositories are public.',
   },
   footer: {
     tagline:

@@ -1,0 +1,108 @@
+---
+import { copy } from '../../copy/docs'
+import { installCommand } from '../../data/release'
+import { origins } from '../../data/site'
+import { dictFor, type Locale } from '../../i18n'
+import Page from '../../layouts/Page.astro'
+import Icon from '../Icon.astro'
+import Code from '../page/Code.astro'
+import Steps from '../page/Steps.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const c = copy[locale].start
+const t = dictFor(locale)
+const pull = `$ curl -fsSL ${origins.api}/pull/<version> | sudo bash
+$ curl -fsSL ${origins.api}/pull/<version> | sudo env SCRIPTSH_CHECK=1 bash`
+---
+
+<Page locale={locale} id="docs/getting-started" eyebrow={c.eyebrow} icon="zap" related={['fleet', 'playbooks', 'assistant']}>
+  <section class="section doc">
+    <div class="container doc-grid">
+      <div class="main">
+        <Steps steps={c.steps} />
+      </div>
+      <aside class="side">
+        <Code code={`$ ${installCommand}`} lang="shell" label={c.installLabel} copy={installCommand} copyLabel={t.a11y.copy} copiedLabel={t.a11y.copied} wrap />
+        <div class="box">
+          <h2 class="h3">{c.pullTitle}</h2>
+          <p class="muted small">{c.pullBody}</p>
+          <Code code={pull} lang="shell" wrap />
+        </div>
+        <div class="box">
+          <h2 class="h3">{c.askTitle}</h2>
+          <ul role="list" class="asks">
+            {
+              c.asks.map((ask) => (
+                <li>
+                  <Icon name="sparkles" size={14} />
+                  <span>{ask}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .doc {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+  }
+
+  .small {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+
+  .asks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .asks li {
+    display: flex;
+    gap: 10px;
+    font-size: var(--fs-small);
+  }
+
+  .asks :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--fgColor-accent);
+  }
+
+  @media (max-width: 960px) {
+    .doc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

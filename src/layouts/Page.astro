@@ -1,0 +1,128 @@
+---
+import Icon, { type IconName } from '../components/Icon.astro'
+import Related from '../components/page/Related.astro'
+import { dictFor, type Locale, type PageId, pagePath } from '../i18n'
+import Base from './Base.astro'
+
+type Props = {
+  locale: Locale
+  id: PageId
+  eyebrow: string
+  icon?: IconName
+  related?: PageId[]
+  narrow?: boolean
+}
+
+const { locale, id, eyebrow, icon, related = [], narrow = false } = Astro.props
+const page = dictFor(locale).pages[id]
+const hasVisual = Astro.slots.has('visual')
+---
+
+<Base
+  locale={locale}
+  path={pagePath(id)}
+  title={`${page.title} — script.sh`}
+  description={page.short}
+  ogImage={`/og/${id.replace('/', '-')}-${locale}.png`}
+>
+  <section class:list={['page-hero', { 'with-visual': hasVisual }]}>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class:list={['container', { 'container-narrow': narrow && !hasVisual }]}>
+      <div class:list={['copy', { split: hasVisual }]}>
+        <div class="text">
+          <p class="eyebrow tag">
+            {icon && <Icon name={icon} size={14} />}
+            <span>{eyebrow}</span>
+          </p>
+          <h1 class="title">{page.title}</h1>
+          <p class="lead">{page.lead}</p>
+          {Astro.slots.has('actions') && <div class="actions"><slot name="actions" /></div>}
+        </div>
+        {hasVisual && <div class="visual"><slot name="visual" /></div>}
+      </div>
+    </div>
+  </section>
+  <slot />
+  {related.length > 0 && <Related locale={locale} ids={related} />}
+</Base>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-top: clamp(48px, 6vw, 88px);
+    padding-bottom: clamp(40px, 5vw, 72px);
+    overflow: hidden;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(45% 55% at 20% 0%, var(--site-glow-violet), transparent 70%),
+      radial-gradient(35% 45% at 90% 30%, var(--site-glow-teal), transparent 70%);
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+  }
+
+  .copy.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 58ch;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--fgColor-muted);
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .visual {
+    min-width: 0;
+  }
+
+  @media (max-width: 960px) {
+    .copy.split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .actions :global(.btn) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

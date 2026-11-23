@@ -1,0 +1,139 @@
+---
+type Props = {
+  head: string[]
+  rows: string[][]
+  caption?: string
+  mono?: number[]
+  stack?: boolean
+}
+
+const { head, rows, caption, mono = [], stack = true } = Astro.props
+---
+
+<div class:list={['table-wrap', { stack }]}>
+  <table>
+    {caption && <caption class="sr-only">{caption}</caption>}
+    <thead>
+      <tr>{head.map((cell) => <th scope="col">{cell}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            {row.map((cell, index) =>
+              index === 0 ? (
+                <th scope="row" class:list={{ mono: mono.includes(index) }} set:html={cell} />
+              ) : (
+                <td class:list={{ mono: mono.includes(index) }} data-label={head[index]} set:html={cell} />
+              ),
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+  }
+
+  th,
+  td {
+    padding: 13px 18px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  thead th {
+    border-bottom: 1px solid var(--borderColor-default);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody th {
+    font-weight: 500;
+    min-width: 140px;
+  }
+
+  tbody td {
+    color: var(--fgColor-muted);
+  }
+
+  tbody tr + tr > * {
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  td :global(code),
+  th :global(code) {
+    padding: 1px 6px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-default);
+    font-size: 0.86em;
+  }
+
+  @media (max-width: 640px) {
+    .stack table,
+    .stack tbody,
+    .stack tr,
+    .stack th,
+    .stack td {
+      display: block;
+    }
+
+    .stack thead {
+      display: none;
+    }
+
+    .stack tbody th {
+      padding-bottom: 4px;
+    }
+
+    .stack td {
+      padding-top: 6px;
+    }
+
+    .stack tbody tr + tr > * {
+      border-top: 0;
+    }
+
+    .stack tbody tr + tr {
+      border-top: 1px solid var(--borderColor-muted);
+    }
+
+    .stack td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      color: var(--fgColor-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+</style>

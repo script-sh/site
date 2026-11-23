@@ -1,0 +1,111 @@
+---
+import Icon, { type IconName } from '../Icon.astro'
+
+export type Point = { icon?: IconName; title: string; body: string; code?: string }
+
+type Props = { points: Point[]; columns?: 2 | 3 | 4 }
+
+const { points, columns = 3 } = Astro.props
+---
+
+<ul role="list" class:list={['points', `cols-${columns}`]}>
+  {
+    points.map((point) => (
+      <li class="point">
+        {point.icon && (
+          <span class="icon">
+            <Icon name={point.icon} size={17} />
+          </span>
+        )}
+        <h3 class="title">{point.title}</h3>
+        <p class="body">{point.body}</p>
+        {point.code && <code class="code">{point.code}</code>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .points {
+    display: grid;
+    gap: 16px;
+  }
+
+  .cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .point {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+  }
+
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .body {
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .code {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 1080px) {
+    .cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cols-2,
+    .cols-3,
+    .cols-4 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import { dictFor, type Locale, localizePath, type PageId, pagePath } from '../../i18n'
+import { pageIcon } from '../../lib/features'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale; ids: PageId[] }
+
+const { locale, ids } = Astro.props
+const t = dictFor(locale)
+---
+
+<section class="section related">
+  <div class="container">
+    <h2 class="eyebrow">{t.common.related}</h2>
+    <ul role="list" class="grid">
+      {
+        ids.map((id) => (
+          <li>
+            <a class="item" href={localizePath(locale, pagePath(id))}>
+              <span class="icon">
+                <Icon name={pageIcon(id)} size={16} />
+              </span>
+              <span class="text">
+                <span class="name">{t.pages[id].nav}</span>
+                <span class="short">{t.pages[id].short}</span>
+              </span>
+              <Icon name="arrowRight" size={15} class="go" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .related {
+    padding-top: clamp(48px, 6vw, 80px);
+    border-top: 1px solid var(--borderColor-muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    height: 100%;
+    padding: 18px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-default);
+    transition: border-color var(--duration-medium) var(--easing);
+  }
+
+  .item:hover {
+    border-color: var(--borderColor-accent-muted);
+  }
+
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .short {
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  .item :global(.go) {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--fgColor-subtle);
+    transition: transform var(--duration-medium) var(--easing);
+  }
+
+  .item:hover :global(.go) {
+    color: var(--fgColor-accent);
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -19,7 +19,8 @@ const { locale, path } = Astro.props
 const t = dictFor(locale)
 const otherLocale: Locale = locale === defaultLocale ? 'ru' : defaultLocale
 const href = (p: string) => localizePath(locale, p)
-const current = (p: string) => (path === p ? 'page' : undefined)
+const current = (p: string) =>
+  path === p ? 'page' : p !== '/' && path.startsWith(`${p}/`) ? 'true' : undefined
 const productActive = (featurePages as readonly string[]).includes(path.slice(1))
 const links = [
   { path: pagePath('security'), label: t.nav.security },
@@ -235,7 +236,7 @@ const links = [
   }
 
   .nav-link:hover,
-  .nav-link[aria-current="page"],
+  .nav-link[aria-current],
   .nav-link.active,
   .product[open] > .nav-link {
     color: var(--fgColor-default);
@@ -425,7 +426,7 @@ const links = [
   }
 
   .sheet-list a:hover,
-  .sheet-list a[aria-current="page"] {
+  .sheet-list a[aria-current] {
     background: var(--overlayColor-hover);
   }
 
