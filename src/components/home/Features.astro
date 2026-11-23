@@ -1,0 +1,181 @@
+---
+import {
+  dictFor,
+  type FeaturePage,
+  featurePages,
+  type Locale,
+  localizePath,
+  pagePath,
+} from '../../i18n'
+import { featureIcons } from '../../lib/features'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const t = dictFor(locale)
+const f = t.home.features
+
+const details: Record<FeaturePage, string> = {
+  assistant: 'chat · voice · live cards',
+  playbooks: '14 modules · sha256 · gate',
+  fleet: 'scriptsh agent · facts · jobs',
+  'change-requests': 'propose → approve → roll out',
+  signing: 'ed25519 · SCRIPTSH_CHECK=1',
+  operators: 'ssok_… · MCP · ceilings',
+}
+---
+
+<section class="section features" id="features">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{f.eyebrow}</p>
+      <h2 class="h2">{f.title}</h2>
+      <p class="lead">{f.lead}</p>
+    </div>
+
+    <ul role="list" class="tiles">
+      {
+        featurePages.map((id) => (
+          <li>
+            <a class="tile" href={localizePath(locale, pagePath(id))}>
+              <span class="icon">
+                <Icon name={featureIcons[id]} size={18} />
+              </span>
+              <h3 class="h3">{t.pages[id].nav}</h3>
+              <p class="short">{t.pages[id].short}</p>
+              <span class="foot">
+                <span class="detail mono">{details[id]}</span>
+                <span class="go" aria-hidden="true">
+                  <Icon name="arrowRight" size={15} />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 56px;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 26px 26px 22px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-medium);
+    transition:
+      border-color var(--duration-medium) var(--easing),
+      transform var(--duration-medium) var(--easing),
+      box-shadow var(--duration-medium) var(--easing);
+  }
+
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(70% 60% at 0% 0%, var(--site-glow-violet), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--easing);
+    pointer-events: none;
+  }
+
+  .tile:hover {
+    border-color: var(--borderColor-accent-muted);
+    box-shadow: var(--shadow-floating-small);
+  }
+
+  .tile:hover::before {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-accent);
+  }
+
+  .h3 {
+    position: relative;
+    margin-top: 20px;
+  }
+
+  .short {
+    position: relative;
+    margin-top: 8px;
+    color: var(--fgColor-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .foot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 22px;
+  }
+
+  .detail {
+    color: var(--fgColor-subtle);
+    font-size: 11.5px;
+  }
+
+  .go {
+    display: inline-flex;
+    color: var(--fgColor-subtle);
+    transition:
+      color var(--duration-medium) var(--easing),
+      transform var(--duration-medium) var(--easing);
+  }
+
+  .tile:hover .go {
+    color: var(--fgColor-accent);
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 960px) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tiles {
+      grid-template-columns: 1fr;
+      margin-top: 40px;
+    }
+
+    .tile {
+      padding: 22px 20px 18px;
+    }
+  }
+</style>

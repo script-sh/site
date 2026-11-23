@@ -1,0 +1,744 @@
+---
+import { dictFor, type Locale } from '../../i18n'
+import BrandMark from '../BrandMark.astro'
+import Icon from '../Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const v = dictFor(locale).home.visual
+
+const steps = [
+  {
+    module: 'assert',
+    target: 'min_free_mb=512',
+    state: 'commands=[systemctl]',
+  },
+  { module: 'package', target: 'nginx', state: 'present' },
+  {
+    module: 'file',
+    target: '/etc/nginx/conf.d/shop.conf',
+    state: '0644',
+  },
+  {
+    module: 'service',
+    target: 'nginx',
+    state: 'started · enabled',
+  },
+]
+
+const machines = [
+  { name: 'web-01', state: 'applied' },
+  { name: 'web-02', state: 'applied' },
+  { name: 'web-03', state: 'applying' },
+] as const
+
+const railIcons = ['sparkles', 'layers', 'server', 'inbox'] as const
+---
+
+<div class="visual" role="img" aria-label={v.label}>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="window" aria-hidden="true">
+    <div class="titlebar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="url mono">app.script.sh/requests/128</span>
+    </div>
+    <div class="body">
+      <div class="rail">
+        <BrandMark size={22} />
+        {
+          railIcons.map((icon, index) => (
+            <span class:list={['rail-item', { active: index === 3 }]} title={v.nav[index]}>
+              <Icon name={icon} size={16} />
+            </span>
+          ))
+        }
+      </div>
+
+      <div class="main">
+        <div class="head">
+          <p class="crumb">{v.crumb} <span>/</span> <span class="mono">CR-128</span></p>
+          <div class="title-row">
+            <h3 class="title">{v.title}</h3>
+            <span class="status"><span class="pulse"></span>{v.status}</span>
+          </div>
+          <div class="meta">
+            <span class="who">
+              <span class="avatar ai"><Icon name="sparkles" size={11} /></span>
+              {v.by}
+            </span>
+            <span class="who">
+              <span class="avatar person">AK</span>
+              {v.approved}
+            </span>
+            <span class="signed"><Icon name="signature" size={12} />{v.signed}</span>
+          </div>
+        </div>
+
+        <p class="prompt">{v.prompt}</p>
+
+        <div class="grid">
+          <div class="col">
+            <div class="panel">
+              <p class="panel-title">{v.steps}<span class="mono count">4</span></p>
+              <ol class="steps">
+                {
+                  steps.map((step, index) => (
+                    <li class="step">
+                      <span class="idx mono">{index + 1}</span>
+                      <span class={`module mono m-${step.module}`}>
+                        <i />
+                        {step.module}
+                      </span>
+                      <span class="target mono">{step.target}</span>
+                      <span class="state mono">{step.state}</span>
+                    </li>
+                  ))
+                }
+              </ol>
+            </div>
+            <div class="panel">
+              <p class="panel-title">{v.rollout}<span class="mono count">2/3</span></p>
+              <ul class="machines">
+                {
+                  machines.map((machine) => (
+                    <li class:list={['machine', machine.state]}>
+                      <Icon name="server" size={14} />
+                      <span class="mono">{machine.name}</span>
+                      <span class="bar"><span /></span>
+                      <span class="machine-state">
+                        {machine.state === 'applied' ? <Icon name="check" size={12} /> : <span class="spinner" />}
+                        {machine.state === 'applied' ? v.applied : v.applying}
+                      </span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="col side">
+            <div class="panel gate">
+              <p class="panel-title ok"><Icon name="check" size={14} />{v.gate}</p>
+              <ul class="checks">
+                {
+                  v.checks.map((check) => (
+                    <li>
+                      <Icon name="check" size={12} />
+                      <span class="mono">{check}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terminal term" aria-hidden="true">
+    <div class="term-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="mono">root@web-03 · scriptsh agent</span>
+    </div>
+    <div class="term-body">
+      <p><span class="t-muted">→ job 7c1e9a</span> apply shop-edge <span class="t-accent">v4</span></p>
+      <p><span class="t-ok">✓</span> signature <span class="t-muted">key 7F3A…E21C</span></p>
+      <p><span class="t-ok">✓</span> sha256 <span class="t-muted">9f3c2e7a…b41d</span></p>
+      <p><span class="t-ok">✓</span> [1/4] assert <span class="t-muted">unchanged</span></p>
+      <p><span class="t-ok">✓</span> [2/4] package nginx <span class="t-changed">changed</span></p>
+      <p><span class="t-ok">✓</span> [3/4] file shop.conf <span class="t-changed">changed</span></p>
+      <p><span class="t-run">●</span> [4/4] service nginx<span class="cursor"></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .visual {
+    position: relative;
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-bottom: 56px;
+  }
+
+  .glow {
+    position: absolute;
+    inset: -8% -6% 0;
+    z-index: 0;
+    background:
+      radial-gradient(50% 50% at 30% 40%, var(--site-glow-violet), transparent 70%),
+      radial-gradient(40% 45% at 80% 70%, var(--site-glow-teal), transparent 70%);
+    filter: blur(24px);
+    pointer-events: none;
+  }
+
+  .window {
+    position: relative;
+    z-index: 1;
+    width: 90%;
+    overflow: hidden;
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-xlarge);
+    background: var(--bgColor-default);
+    box-shadow:
+      var(--shadow-floating-small),
+      0 40px 80px -40px color-mix(in oklab, var(--brand-violet) 30%, transparent);
+    text-align: left;
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 40px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--borderColor-muted);
+    background: var(--bgColor-muted);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--borderColor-neutral-emphasis);
+  }
+
+  .url {
+    flex: 0 1 320px;
+    margin-inline: auto;
+    padding: 3px 12px;
+    overflow: hidden;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-inset);
+    color: var(--fgColor-subtle);
+    font-size: 11.5px;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0;
+    border-right: 1px solid var(--borderColor-muted);
+    background: var(--bgColor-canvas);
+  }
+
+  .rail :global(.brand-mark) {
+    margin-bottom: 10px;
+  }
+
+  .rail-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--borderRadius-medium);
+    color: var(--fgColor-subtle);
+  }
+
+  .rail-item.active {
+    background: var(--overlayColor-selected);
+    color: var(--fgColor-accent);
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 24px 26px;
+  }
+
+  .crumb {
+    color: var(--fgColor-subtle);
+    font-size: var(--fs-micro);
+  }
+
+  .crumb span {
+    margin-inline: 2px;
+  }
+
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 10px;
+    border: 1px solid var(--borderColor-accent-muted);
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-accent);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+  }
+
+  .pulse {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.8s var(--easing) infinite;
+    }
+  }
+
+  @keyframes pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin-top: 12px;
+    color: var(--fgColor-muted);
+    font-size: var(--fs-micro);
+  }
+
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .avatar.ai {
+    background: var(--brand-gradient);
+  }
+
+  .avatar.person {
+    background: var(--avatar-2);
+  }
+
+  .signed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--borderRadius-full);
+    background: var(--bgColor-success-muted);
+    color: var(--fgColor-success);
+    font-weight: 500;
+  }
+
+  .prompt {
+    padding: 12px 14px;
+    border: 1px solid var(--borderColor-muted);
+    border-left: 2px solid var(--brand-violet);
+    border-radius: var(--borderRadius-medium);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-muted);
+    font-size: var(--fs-small);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel {
+    border: 1px solid var(--borderColor-default);
+    border-radius: var(--borderRadius-large);
+    background: var(--bgColor-default);
+    box-shadow: var(--shadow-resting-small);
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--borderColor-muted);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+  }
+
+  .panel-title.ok {
+    color: var(--fgColor-success);
+  }
+
+  .count {
+    margin-left: auto;
+    color: var(--fgColor-subtle);
+    font-weight: 400;
+  }
+
+  .steps {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 18px 82px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .step + .step {
+    border-top: 1px dashed var(--borderColor-muted);
+  }
+
+  .idx {
+    color: var(--fgColor-subtle);
+  }
+
+  .module {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fgColor-default);
+    font-weight: 500;
+  }
+
+  .module i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .m-assert i {
+    background: var(--module-assert);
+  }
+
+  .m-package i {
+    background: var(--module-package);
+  }
+
+  .m-file i {
+    background: var(--module-file);
+  }
+
+  .m-service i {
+    background: var(--module-service);
+  }
+
+  .target {
+    overflow: hidden;
+    color: var(--fgColor-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .state {
+    padding: 1px 7px;
+    border-radius: var(--borderRadius-small);
+    background: var(--bgColor-neutral-muted);
+    color: var(--fgColor-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .machines {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+  }
+
+  .machine {
+    display: grid;
+    grid-template-columns: 14px 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    color: var(--fgColor-subtle);
+    font-size: 12px;
+  }
+
+  .machine .mono {
+    color: var(--fgColor-default);
+  }
+
+  .bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--bgColor-neutral-muted);
+  }
+
+  .bar span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--fgColor-success);
+    opacity: 0.7;
+  }
+
+  .applying .bar span {
+    width: 72%;
+    background: var(--brand-gradient);
+    opacity: 1;
+  }
+
+  .machine-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 84px;
+    font-size: 11.5px;
+  }
+
+  .applied .machine-state {
+    color: var(--fgColor-success);
+  }
+
+  .applying .machine-state {
+    color: var(--fgColor-accent);
+  }
+
+  .spinner {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spinner {
+      animation: spin 0.9s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    padding: 12px 14px 14px;
+    list-style: none;
+    font-size: 12px;
+  }
+
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fgColor-muted);
+  }
+
+  .checks :global(svg) {
+    color: var(--fgColor-success);
+  }
+
+  .term {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: min(400px, 44%);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 30px 60px -20px rgba(0, 0, 0, 0.55);
+    text-align: left;
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--terminal-borderColor);
+    color: var(--terminal-mutedColor);
+    font-size: 11px;
+  }
+
+  .term-bar .dots i {
+    width: 9px;
+    height: 9px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .term-body {
+    padding: 12px 16px 14px;
+    font-size: 12px;
+    line-height: 1.75;
+    white-space: nowrap;
+  }
+
+  .t-muted {
+    color: var(--terminal-mutedColor);
+  }
+
+  .t-ok {
+    color: var(--terminal-promptColor);
+  }
+
+  .t-accent {
+    color: #a59bff;
+  }
+
+  .t-changed {
+    color: #fbbf24;
+  }
+
+  .t-run {
+    color: #a59bff;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    margin-left: 6px;
+    vertical-align: -2px;
+    background: var(--terminal-promptColor);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .window {
+      width: 100%;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .side {
+      display: none;
+    }
+
+    .visual {
+      padding-bottom: 0;
+    }
+
+    .term {
+      position: relative;
+      width: auto;
+      margin: -28px 12px 0 auto;
+      max-width: 400px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+
+    .rail {
+      display: none;
+    }
+
+    .main {
+      padding: 16px 14px 18px;
+      gap: 14px;
+    }
+
+    .url {
+      display: none;
+    }
+
+    .step {
+      grid-template-columns: 14px 64px minmax(0, 1fr);
+    }
+
+    .state {
+      display: none;
+    }
+
+    .machine {
+      grid-template-columns: 14px 52px minmax(0, 1fr) auto;
+    }
+
+    .machine-state {
+      min-width: 0;
+    }
+
+    .term {
+      margin: -20px 0 0 16px;
+    }
+
+    .term-body {
+      font-size: 11.5px;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import { dictFor, type Locale } from '../../i18n'
+import Base from '../../layouts/Base.astro'
+import Chain from './Chain.astro'
+import Cta from './Cta.astro'
+import Features from './Features.astro'
+import Hero from './Hero.astro'
+import HowItWorks from './HowItWorks.astro'
+import Trust from './Trust.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const t = dictFor(locale)
+---
+
+<Base
+  locale={locale}
+  path="/"
+  title={t.meta.homeTitle}
+  description={t.meta.homeDescription}
+  ogImage={`/og/home-${locale}.png`}
+>
+  <Hero locale={locale} />
+  <HowItWorks locale={locale} />
+  <Trust locale={locale} />
+  <Chain locale={locale} />
+  <Features locale={locale} />
+  <Cta locale={locale} />
+</Base>

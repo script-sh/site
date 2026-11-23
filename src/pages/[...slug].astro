@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro'
+import StubPage from '../components/StubPage.astro'
+import { defaultLocale, type Locale, locales, type PageId, pageIds } from '../i18n'
+
+export const getStaticPaths = (() =>
+  locales.flatMap((locale) =>
+    pageIds.map((id) => ({
+      params: { slug: locale === defaultLocale ? id : `${locale}/${id}` },
+      props: { locale, id },
+    })),
+  )) satisfies GetStaticPaths
+
+type Props = { locale: Locale; id: PageId }
+
+const { locale, id } = Astro.props
+---
+
+<StubPage locale={locale} id={id} />

@@ -1,0 +1,62 @@
+---
+import { dictFor, type Locale, localizePath } from '../i18n'
+import Base from '../layouts/Base.astro'
+import Icon from './Icon.astro'
+
+type Props = { locale: Locale }
+
+const { locale } = Astro.props
+const t = dictFor(locale)
+---
+
+<Base locale={locale} path="/404" title={`404 — ${t.notFound.title}`} description={t.notFound.lead} noindex>
+  <section class="section">
+    <div class="container container-narrow not-found">
+      <p class="code mono">404</p>
+      <h1 class="h2">{t.notFound.title}</h1>
+      <p class="lead">{t.notFound.lead}</p>
+      <pre class="terminal mono"><span class="p">$</span> curl -fsSL https://script.sh/this-page
+<span class="m"># 404 · nothing was ever published here</span></pre>
+      <a class="btn btn-primary" href={localizePath(locale, '/')}>
+        {t.notFound.home}
+        <Icon name="arrowRight" />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    min-height: 50vh;
+  }
+
+  .code {
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .terminal {
+    width: 100%;
+    margin: 8px 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+  }
+
+  .p {
+    color: var(--terminal-promptColor);
+  }
+
+  .m {
+    color: var(--terminal-mutedColor);
+  }
+</style>
